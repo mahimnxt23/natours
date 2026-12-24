@@ -6,6 +6,7 @@ import { Land } from './Land';
 import { Mist } from './Mist';
 import { createMood, setMood, sunDirection, type Mood } from './mood';
 import { cameraAt } from './path';
+import { SeaScene } from './SeaScene';
 import { input } from './state';
 import { Trees } from './Trees';
 import { Water } from './Water';
@@ -108,6 +109,7 @@ export function World({ quality, sky, onReady }: { quality: Quality; sky: HTMLEl
 				<Land cell={cell} />
 				<Trees count={trees} />
 				<Mist mood={mood} count={mist} />
+				<SeaScene />
 			</Rise>
 			<Water mood={mood} segments={water} />
 		</Canvas>
