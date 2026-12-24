@@ -1,0 +1,148 @@
+---
+interface Props {
+	photos: { name: string; title: string; text: string }[];
+}
+
+const { photos } = Astro.props;
+---
+
+<dialog class="photo-world" aria-labelledby="photo-title" data-photo-dialog>
+	<img class="plain" alt="" data-photo-plain />
+	<div class="stage" data-photo-stage></div>
+
+	<div class="caption">
+		<h2 id="photo-title" data-photo-title></h2>
+		<p data-photo-text></p>
+	</div>
+
+	<p class="hint" data-photo-hint>Move to look around. Scroll or pinch to step closer.</p>
+
+	<div class="controls">
+		<button type="button" data-photo-step="-1" aria-label="Previous photo">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"></path></svg>
+		</button>
+		<button type="button" data-photo-step="1" aria-label="Next photo">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"></path></svg>
+		</button>
+		<button type="button" data-photo-close aria-label="Close and return to the page">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg>
+		</button>
+	</div>
+
+	<script is:inline type="application/json" data-photo-list set:html={JSON.stringify(photos)} />
+</dialog>
+
+<style lang="scss">
+	.photo-world {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		overflow: hidden;
+		background: var(--fjord);
+		color: var(--snow);
+		touch-action: none;
+
+		&::backdrop {
+			background: none;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: auto 0 0;
+			height: 45%;
+			background: linear-gradient(transparent, rgb(8 26 30 / 0.78));
+			pointer-events: none;
+		}
+	}
+
+	.plain,
+	.stage {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.plain {
+		object-fit: cover;
+	}
+
+	.caption {
+		position: absolute;
+		z-index: 1;
+		left: var(--gutter);
+		bottom: clamp(5.5rem, 10vh, 7rem);
+		width: min(34rem, 100% - 2 * var(--gutter));
+
+		p {
+			margin-top: 0.75rem;
+		}
+	}
+
+	h2 {
+		font-size: clamp(2rem, 5vw, 4rem);
+		font-weight: 750;
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+
+	.hint {
+		position: absolute;
+		z-index: 1;
+		left: var(--gutter);
+		bottom: 2.1rem;
+		font-size: 0.9375rem;
+	}
+
+	.controls {
+		position: absolute;
+		z-index: 1;
+		right: var(--gutter);
+		bottom: 1.5rem;
+		display: flex;
+		gap: 0.75rem;
+	}
+
+	button {
+		display: grid;
+		place-items: center;
+		width: 3.25rem;
+		height: 3.25rem;
+		padding: 0;
+		border: 2px solid var(--snow);
+		border-radius: 50%;
+		background: rgb(8 26 30 / 0.55);
+		color: inherit;
+		cursor: pointer;
+		transition: background-color 0.2s, color 0.2s;
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--snow);
+				color: var(--fjord);
+			}
+		}
+	}
+
+	svg {
+		width: 1.4rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	@media (width < 48rem) {
+		.hint {
+			display: none;
+		}
+	}
+</style>
