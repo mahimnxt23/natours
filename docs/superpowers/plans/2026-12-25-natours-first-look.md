@@ -14,15 +14,15 @@ A fixed CSS sky, then the hero word, then a transparent WebGL canvas, then the H
 - Nothing private in the repo. One purpose per commit, each commit builds.
 
 ## Tasks
-- [ ] 1. Replace the old static site with an Astro project; keep photos and logos.
-- [ ] 2. `src/data/tours.ts`: typed facts for all three tours. Test: itinerary-relevant facts match the spec.
-- [ ] 3. `src/lib/journey.ts`: `journeyPosition(viewCentre, centres): number`. Tests: clamps at both ends, exact at centres, linear between, handles 0 and 1 sections.
-- [ ] 4. `src/lib/quality.ts`: `pickQuality(device): 'high' | 'low'`. Tests: phones and weak devices get low.
-- [ ] 5. Page content, type, colour, trail navigation.
-- [ ] 6. `src/world/`: landscape, trees, water, mist, camera and mood. Test: river bed stays below water, camera stays above ground.
-- [ ] 7. Sea scene: rock arch, sailboat, birds, sunset mood.
-- [ ] 8. Motion switch and still pictures for reduced motion or missing WebGL.
-- [ ] 9. Check desktop and phone sizes by screenshot, console clean, bundle sizes within spec.
+- [x] 1. Replace the old static site with an Astro project; keep photos and logos.
+- [x] 2. `src/data/tours.ts`: typed facts for all three tours. Test: itinerary-relevant facts match the spec.
+- [x] 3. `src/lib/journey.ts`: `journeyPosition(viewCentre, centres): number`. Tests: clamps at both ends, exact at centres, linear between, handles 0 and 1 sections.
+- [x] 4. `src/lib/quality.ts`: `pickQuality(device): 'high' | 'low'`. Tests: phones and weak devices get low.
+- [x] 5. Page content, type, colour, trail navigation.
+- [x] 6. `src/world/`: landscape, trees, water, mist, camera and mood. Test: river bed stays below water, camera stays above ground.
+- [x] 7. Sea scene: rock arch, sailboat, birds, sunset mood.
+- [x] 8. Motion switch and still pictures for reduced motion or missing WebGL.
+- [x] 9. Check desktop and phone sizes by screenshot, console clean, bundle sizes within spec.
 
 ## Review focus
 - Reduced motion on: no canvas, stills visible, switch turns motion on.
