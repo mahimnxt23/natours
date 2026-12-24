@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import type { PhotoName } from '../world/photos';
+import { photoScenes, type PhotoName } from '../world/photos';
 import { input } from '../world/state';
 
 interface Photo {
@@ -37,7 +37,8 @@ async function show(index: number) {
 	stage.replaceChildren();
 	find('title').textContent = photo.title;
 	find('text').textContent = photo.text;
-	plain.src = openers[current].querySelector('img')!.currentSrc;
+	// The small picture is already loaded and covers the wait for the world. Alone it must be sharp.
+	plain.src = moving() ? openers[current].querySelector('img')!.currentSrc : `/worlds/${photoScenes[photo.name].file}.webp`;
 	find('hint').hidden = !moving();
 	if (!moving()) return;
 	const { mountPhoto } = await import('../world/mountPhoto');
