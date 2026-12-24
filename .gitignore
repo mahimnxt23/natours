@@ -6,7 +6,6 @@
 /.pnp
 /.pnpm
 .pnp.js
-package-lock.json
 
 # testing
 /coverage
