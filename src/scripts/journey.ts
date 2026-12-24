@@ -4,11 +4,12 @@ import Lenis from 'lenis';
 import { journeyPosition } from '../lib/journey';
 import { motionWanted, saveMotion } from '../lib/motion';
 import { input } from '../world/state';
+import { setUpPhotos } from './photo-dialog';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const root = document.documentElement;
-const sky = document.querySelector<HTMLElement>('[data-sky]')!;
+const veil = document.querySelector<HTMLElement>('[data-veil]')!;
 const container = document.querySelector<HTMLElement>('[data-world]')!;
 const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
 const stops = [...document.querySelectorAll<HTMLAnchorElement>('[data-stop]')];
@@ -57,12 +58,6 @@ function startMotion(): () => void {
 	addEventListener('pointermove', point, { passive: true });
 
 	const animations = gsap.context(() => {
-		// The word sinks behind the mountains instead of scrolling away with the page.
-		gsap.to('[data-word]', {
-			y: () => innerHeight * 0.62,
-			ease: 'none',
-			scrollTrigger: { trigger: '#start', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
-		});
 		document.querySelectorAll<HTMLElement>('[data-depth]').forEach((photo) => {
 			const travel = Number(photo.dataset.depth) * 22;
 			gsap.fromTo(photo, { yPercent: travel }, {
@@ -82,24 +77,30 @@ function startMotion(): () => void {
 		}
 		const { mountWorld } = await import('../world/mount');
 		if (stopped) return;
-		unmount = mountWorld(container, sky, () => (root.dataset.worldState = 'on'));
+		unmount = mountWorld(container, veil, () => (root.dataset.worldState = 'on'));
 	};
 	if (document.readyState === 'complete') load();
 	else addEventListener('load', () => setTimeout(load, 50), { once: true });
 
+	smooth = lenis;
+
 	return () => {
 		stopped = true;
+		smooth = undefined;
 		unmount();
 		animations.revert();
 		gsap.ticker.remove(tick);
 		lenis.destroy();
 		removeEventListener('pointermove', point);
-		sky.removeAttribute('style');
+		veil.removeAttribute('style');
 		delete root.dataset.worldState;
 	};
 }
 
 let stop: (() => void) | undefined;
+let smooth: Lenis | undefined;
+
+setUpPhotos((open) => (open ? smooth?.stop() : smooth?.start()));
 
 function setMotion(on: boolean) {
 	stop?.();

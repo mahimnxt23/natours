@@ -1,117 +1,159 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
-import { DirectionalLight, Fog, Group, HemisphereLight, MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { EquirectangularReflectionMapping, Group, MathUtils, NeutralToneMapping, PerspectiveCamera } from 'three';
 import type { Quality } from '../lib/quality';
-import { Land } from './Land';
-import { Mist } from './Mist';
-import { createMood, setMood, sunDirection, type Mood } from './mood';
-import { cameraAt } from './path';
-import { SeaScene } from './SeaScene';
+import { loadPicture } from './assets';
+import { PhotoWorld } from './PhotoWorld';
+import { settings, type Settings } from './settings';
+import { createView, viewAt, type StageName, type View } from './shots';
+import { Ridge } from './stages/Ridge';
+import { Sea } from './stages/Sea';
+import { Valley } from './stages/Valley';
 import { input } from './state';
-import { Trees } from './Trees';
-import { Water } from './Water';
 
-const settings = {
-	high: { cell: 2.6, trees: 1900, water: 150, mist: 20, dpr: 1.75 },
-	low: { cell: 3.8, trees: 700, water: 90, mist: 10, dpr: 1.25 },
-} as const;
+const names: StageName[] = ['valley', 'sea', 'forest', 'ridge'];
+const mist: Record<StageName, string> = { valley: '#c9d3d6', sea: '#c4a89b', forest: '#d3dde1', ridge: '#dfe9f2' };
+const reflections: Partial<Record<StageName, string>> = { valley: 'sky-valley.webp', sea: 'sky-sea.webp', ridge: 'sky-snow.webp' };
 
-/** Moves the camera, light, fog and the CSS sky together. */
-function Director({ mood, sky }: { mood: Mood; sky: HTMLElement }) {
-	const sun = useRef<DirectionalLight>(null);
-	const ambient = useRef<HemisphereLight>(null);
-	const fog = useRef<Fog>(null);
+/** Moves the camera, switches stages and draws the mist between them. */
+function Director({ view, veil, onStage }: { view: View; veil: HTMLElement; onStage: (stage: StageName) => void }) {
+	const scene = useThree((state) => state.scene);
 	const setDpr = useThree((state) => state.setDpr);
-	const memory = useMemo(
-		() => ({ journey: input.journey, x: 0, y: 0, slow: 0, painted: -1, position: new Vector3(), target: new Vector3(), disc: new Vector3() }),
-		[],
-	);
+	const memory = useMemo(() => ({ journey: input.journey, x: 0, y: 0, slow: 0, stage: '' }), []);
 
 	useFrame(({ camera, size }, frameTime) => {
 		const delta = Math.min(frameTime, 0.1);
 		const m = memory;
-		m.journey = MathUtils.damp(m.journey, input.journey, 5, delta);
-		m.x = MathUtils.damp(m.x, input.pointerX, 2.5, delta);
-		m.y = MathUtils.damp(m.y, input.pointerY, 2.5, delta);
+		m.journey = MathUtils.damp(m.journey, input.journey, 4.5, delta);
+		m.x = MathUtils.damp(m.x, input.pointerX, 2, delta);
+		m.y = MathUtils.damp(m.y, input.pointerY, 2, delta);
 
 		const tall = size.width < size.height;
-		cameraAt(m.journey, m.position, m.target, tall);
-		camera.position.copy(m.position);
-		camera.position.x += m.x * 1.6;
-		camera.position.y -= m.y * 0.8;
-		camera.lookAt(m.target);
+		camera.layers.enable(1);
+		viewAt(m.journey, view, tall);
+		camera.position.copy(view.position);
+		camera.lookAt(view.target);
+		camera.rotateY(m.x * -0.035);
+		camera.rotateX(m.y * -0.018);
 		const lens = camera as PerspectiveCamera;
-		const fov = tall ? 64 : 46;
+		const fov = tall ? 62 : 42;
 		if (lens.fov !== fov) {
 			lens.fov = fov;
 			lens.updateProjectionMatrix();
 		}
-		camera.updateMatrixWorld();
 
-		setMood(mood, m.journey);
-		sun.current!.color.copy(mood.sun);
-		sun.current!.intensity = mood.sunPower;
-		ambient.current!.color.copy(mood.horizon);
-		ambient.current!.groundColor.copy(mood.shade);
-		fog.current!.color.copy(mood.horizon);
-		fog.current!.far = mood.fogFar;
-
-		m.disc.copy(sunDirection).multiplyScalar(1000).add(camera.position).project(camera);
-		sky.style.setProperty('--sun-x', `${((m.disc.x + 1) * 50).toFixed(2)}%`);
-		sky.style.setProperty('--sun-y', `${((1 - m.disc.y) * 50).toFixed(2)}%`);
-		if (Math.abs(m.painted - m.journey) > 0.001) {
-			m.painted = m.journey;
-			sky.style.setProperty('--sky-top', `#${mood.skyTop.getHexString()}`);
-			sky.style.setProperty('--sky-middle', `#${mood.skyMiddle.getHexString()}`);
-			sky.style.setProperty('--horizon', `#${mood.horizon.getHexString()}`);
+		if (m.stage !== view.stage) {
+			m.stage = view.stage;
+			const wanted = view.stage;
+			onStage(wanted);
+			veil.style.background = mist[wanted];
+			const file = reflections[wanted];
+			if (file) {
+				loadPicture(file).then((sky) => {
+					if (m.stage !== wanted) return;
+					sky.mapping = EquirectangularReflectionMapping;
+					scene.environment = sky;
+					scene.environmentIntensity = 0.45;
+				});
+			}
 		}
+		veil.style.opacity = view.veil.toFixed(3);
 
 		// A device that stays under about 35 frames a second gets fewer pixels.
 		m.slow = frameTime > 0.028 && frameTime < 0.5 ? m.slow + 1 : Math.max(0, m.slow - 2);
 		if (m.slow === 90) setDpr(1);
-	});
+	}, -1);
+	return null;
+}
 
+function Stage({ shown, children, onReady }: { shown: boolean; children: React.ReactNode; onReady?: () => void }) {
 	return (
-		<>
-			<fog ref={fog} attach="fog" args={['#ffe3ab', 24, 330]} />
-			<hemisphereLight ref={ambient} intensity={1.7} />
-			<directionalLight ref={sun} position={[60, 46, -70]} />
-		</>
+		<Suspense fallback={null}>
+			<group visible={shown}>
+				{children}
+				{onReady && <Ready onReady={onReady} />}
+			</group>
+		</Suspense>
 	);
 }
 
-/** The land rises out of the mist once, when the page opens. */
-function Rise({ children, onReady }: { children: React.ReactNode; onReady: () => void }) {
-	const group = useRef<Group>(null);
-	const age = useRef(0);
-	useFrame((_, delta) => {
-		if (age.current === 0) onReady();
-		if (age.current >= 1) return;
-		age.current = Math.min(1, age.current + Math.min(delta, 0.05) / 2.4);
-		group.current!.position.y = -34 * (1 - age.current) ** 4;
+/** Reports once, after the first frames are on screen. */
+function Ready({ onReady }: { onReady: () => void }) {
+	const frames = useRef(0);
+	useFrame(() => {
+		if (++frames.current === 3) onReady();
 	});
-	return <group ref={group} position-y={-34}>{children}</group>;
+	return null;
 }
 
-export function World({ quality, sky, onReady }: { quality: Quality; sky: HTMLElement; onReady: () => void }) {
-	const mood = useMemo(createMood, []);
-	const { cell, trees, water, mist, dpr } = settings[quality];
+function Stages({ view, stage, options, onReady }: { view: View; stage: StageName; options: Settings; onReady: () => void }) {
+	// Load the stage in view first, then the next one, so visitors never wait for all of them.
+	const [opened, setOpened] = useState<StageName[]>([stage]);
+	const [ready, setReady] = useState(false);
+	useEffect(() => {
+		setOpened((before) => (before.includes(stage) ? before : [...before, stage]));
+		const next = names[names.indexOf(stage) + 1];
+		if (!ready || !next) return;
+		const timer = setTimeout(() => setOpened((before) => (before.includes(next) ? before : [...before, next])), 400);
+		return () => clearTimeout(timer);
+	}, [stage, ready]);
+
+	const report = useMemo(() => () => {
+		setReady(true);
+		onReady();
+	}, [onReady]);
+
+	const content: Record<StageName, React.ReactNode> = {
+		valley: <Valley settings={options} />,
+		sea: <Sea settings={options} />,
+		forest: <PhotoWorld name="forest" progress={() => view.along} />,
+		ridge: <Ridge settings={options} />,
+	};
+	const [start] = useState(stage);
+	return names
+		.filter((name) => opened.includes(name))
+		.map((name) => (
+			<Stage key={name} shown={name === stage} onReady={name === start ? report : undefined}>
+				{content[name]}
+			</Stage>
+		));
+}
+
+export interface WorldProps {
+	quality: Quality;
+	veil: HTMLElement;
+	onReady: () => void;
+}
+
+export function World({ quality, veil, onReady }: WorldProps) {
+	const view = useMemo(createView, []);
+	const [stage, setStage] = useState<StageName>(() => viewAt(input.journey, view).stage);
+	const options = settings[quality];
 	return (
 		<Canvas
-			flat
-			dpr={[1, dpr]}
-			camera={{ fov: 46, near: 0.5, far: 520 }}
-			gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+			dpr={[1, options.pixelRatio]}
+			camera={{ fov: 42, near: 0.4, far: 6000 }}
+			gl={{ alpha: false, antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
 			resize={{ scroll: false }}
 		>
-			<Director mood={mood} sky={sky} />
-			<Rise onReady={onReady}>
-				<Land cell={cell} />
-				<Trees count={trees} />
-				<Mist mood={mood} count={mist} />
-				<SeaScene />
-			</Rise>
-			<Water mood={mood} segments={water} />
+			<Pause />
+			<Director view={view} veil={veil} onStage={setStage} />
+			<Stages view={view} stage={stage} options={options} onReady={onReady} />
 		</Canvas>
 	);
+}
+
+/** Stops drawing while an opened photo covers the page. */
+function Pause() {
+	const set = useThree((state) => state.set);
+	const invalidate = useThree((state) => state.invalidate);
+	useEffect(() => {
+		const listen = () => {
+			set({ frameloop: input.paused ? 'never' : 'always' });
+			if (!input.paused) invalidate();
+		};
+		addEventListener('natours:pause', listen);
+		return () => removeEventListener('natours:pause', listen);
+	}, [set, invalidate]);
+	return null;
 }

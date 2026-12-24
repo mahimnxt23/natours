@@ -7,16 +7,15 @@ import ridge from '../assets/photos/nat-3.jpg';
 import MotionSwitch from '../components/MotionSwitch.astro';
 import TrailNav from '../components/TrailNav.astro';
 import Stills from '../components/Stills.astro';
-import { getTour } from '../data/tours';
+import PhotoDialog from '../components/PhotoDialog.astro';
+import { tours, type Tour } from '../data/tours';
 import Base from '../layouts/Base.astro';
-
-const sea = getTour('sea-explorer');
 
 const stops = [
 	{ id: 'start', label: 'Start' },
 	{ id: 'about', label: 'About Natours' },
 	{ id: 'benefits', label: 'What you get' },
-	{ id: 'tours', label: sea.name },
+	...tours.map((tour) => ({ id: tour.slug, label: tour.name })),
 ];
 
 const benefits = [
@@ -27,17 +26,17 @@ const benefits = [
 ];
 
 const photos = [
-	{ image: river, alt: 'A still river below tall granite cliffs and pine trees', depth: 0.25 },
-	{ image: road, alt: 'A cyclist on a winding road through open hills at dusk', depth: 0.6 },
-	{ image: ridge, alt: 'A hiker on a narrow green ridge at sunset', depth: 1 },
+	{ name: 'river', image: river, alt: 'A still river below tall granite cliffs and pine trees', depth: 0.25, title: 'The quiet river', text: 'Low water, warm stones and cliffs that keep the wind out. A good place to do nothing for an hour.' },
+	{ name: 'road', image: road, alt: 'A cyclist on a winding road through open hills at dusk', depth: 0.6, title: 'The open road', text: 'The last climb of the day. From here it rolls downhill all the way to dinner.' },
+	{ name: 'mountainPath', image: ridge, alt: 'A hiker on a narrow green ridge at sunset', depth: 1, title: 'The green ridge', text: 'One path, a drop on both sides and the evening sun in your face.' },
 ];
 
-const facts = [
-	['Length', `${sea.days} days`],
-	['Group', `Up to ${sea.maxPeople} people`],
-	['Guides', String(sea.guides)],
-	['You sleep in', sea.lodging],
-	['Difficulty', sea.difficulty],
+const factsOf = (tour: Tour) => [
+	['Length', `${tour.days} days`],
+	['Group', `Up to ${tour.maxPeople} people`],
+	['Guides', String(tour.guides)],
+	['You sleep in', tour.lodging],
+	['Difficulty', tour.difficulty],
 ];
 ---
 
@@ -45,9 +44,10 @@ const facts = [
 	title="Natours | Exciting tours for adventurous people"
 	description="Travel from misty mountains to a sunset sea in a scroll-driven 3D journey. Natours is a fictional tour company and a portfolio project."
 >
-	<div class="sky" data-sky></div>
+	<div class="sky"></div>
 	<Stills />
 	<div class="world" data-world aria-hidden="true"></div>
+	<div class="veil" data-veil aria-hidden="true"></div>
 
 	<header class="top">
 		<a href="#start" class="logo"><img src={logo.src} width="97" height="50" alt="Natours, back to start" /></a>
@@ -78,10 +78,11 @@ const facts = [
 			</div>
 			<div class="photos" data-photos>
 				{
-					photos.map(({ image, alt, depth }) => (
-						<div class="photo" data-depth={depth}>
-							<Picture src={image} alt={alt} formats={['avif', 'webp']} widths={[320, 560, 900]} sizes="(width < 60rem) 60vw, 26vw" />
-						</div>
+					photos.map(({ name, title, image, alt, depth }) => (
+						<button class="photo" type="button" data-depth={depth} data-open-photo={name}>
+							<Picture src={image} alt={alt} formats={['avif', 'webp']} widths={[320, 560, 1000]} sizes="(width < 60rem) 60vw, 26vw" />
+							<span>Step into {title.toLowerCase()}</span>
+						</button>
 					))
 				}
 			</div>
@@ -103,23 +104,27 @@ const facts = [
 			</div>
 		</section>
 
-		<section class="scene tour" id="tours" data-scene>
-			<div class="copy">
-				<h2>{sea.name}</h2>
-				<p>{sea.summary}</p>
-				<dl>
-					{
-						facts.map(([name, value]) => (
-							<div>
-								<dt>{name}</dt>
-								<dd>{value}</dd>
-							</div>
-						))
-					}
-				</dl>
-				<p class="price"><strong>${sea.priceUsd}</strong> per person</p>
-			</div>
-		</section>
+		<div id="tours">
+			{
+				tours.map((tour) => (
+					<section class:list={['scene', 'tour', tour.slug]} id={tour.slug} data-scene>
+						<div class="copy">
+							<h2>{tour.name}</h2>
+							<p>{tour.summary}</p>
+							<dl>
+								{factsOf(tour).map(([name, value]) => (
+									<div>
+										<dt>{name}</dt>
+										<dd>{value}</dd>
+									</div>
+								))}
+							</dl>
+							<p class="price"><strong>${tour.priceUsd}</strong> per person</p>
+						</div>
+					</section>
+				))
+			}
+		</div>
 	</main>
 
 	<footer>
@@ -127,7 +132,13 @@ const facts = [
 			Natours is a fictional company, built as a portfolio project by Mahi-Bi Alam.
 			<a href="https://github.com/mahimnxt23/natours">See the code on GitHub</a>
 		</p>
+		<p>
+			Landscapes use elevation from Mapzen Terrain Tiles and aerial pictures from the U.S. Geological Survey.
+			Skies, ship, cliffs and trees come from <a href="https://polyhaven.com">Poly Haven</a>.
+		</p>
 	</footer>
+
+	<PhotoDialog photos={photos.map(({ name, title, text }) => ({ name, title, text }))} />
 </Base>
 
 <script>
@@ -135,7 +146,7 @@ const facts = [
 </script>
 
 <style lang="scss">
-	// Layers, back to front: sky, the word "Outdoors", the 3D world, everything else.
+	// Layers, back to front: sky, the word "Outdoors", the 3D world with its mist, everything else.
 	.sky,
 	.world {
 		position: fixed;
@@ -144,9 +155,7 @@ const facts = [
 
 	.sky {
 		z-index: 0;
-		background:
-			radial-gradient(circle at var(--sun-x, 68%) var(--sun-y, 42%), #fffbe6 0 2.2vmax, rgb(255 240 190 / 0.5) 2.5vmax, rgb(255 236 180 / 0.18) 11vmax, transparent 30vmax),
-			linear-gradient(var(--sky-top), var(--sky-middle) 34%, var(--horizon) 62%);
+		background: linear-gradient(#5f84ab, #a9c0d2 45%, #d9d6c8 70%, #56716f);
 	}
 
 	.world {
@@ -154,6 +163,19 @@ const facts = [
 		pointer-events: none;
 		opacity: 0;
 		transition: opacity 0.9s;
+	}
+
+	.veil {
+		position: fixed;
+		z-index: 2;
+		inset: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	// In the 3D world the word stands behind the mountains, so the page copy only holds its place.
+	:global([data-world-state='on']) .word {
+		opacity: 0;
 	}
 
 	:global([data-motion='on'] .stills) {
@@ -272,8 +294,31 @@ const facts = [
 		position: absolute;
 		width: 46%;
 		overflow: hidden;
+		padding: 0;
+		border: 0;
+		background: var(--fjord);
+		color: var(--snow);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
 		border-radius: 0.5rem 3rem 0.5rem 3rem;
 		box-shadow: 0 2rem 4rem -1rem rgb(6 34 40 / 0.7);
+
+		:global(img) {
+			transition: scale 0.7s var(--ease);
+		}
+
+		&:hover :global(img) {
+			scale: 1.06;
+		}
+
+		span {
+			position: absolute;
+			inset: auto 0 0;
+			padding: 2.5rem 1.1rem 0.8rem;
+			background: linear-gradient(transparent, rgb(8 26 30 / 0.85));
+			font-weight: 650;
+		}
 
 		&:nth-child(1) {
 			left: 12%;
@@ -314,11 +359,21 @@ const facts = [
 		}
 	}
 
-	.tour {
-		--shade: rgb(58 20 40 / 0.92);
+	.sea-explorer {
+		--shade: rgb(34 22 38 / 0.9);
+	}
 
-		margin-top: 110svh;
-		margin-bottom: 20svh;
+	.forest-hiker {
+		--shade: rgb(12 32 30 / 0.92);
+	}
+
+	.snow-adventurer {
+		--shade: rgb(20 40 66 / 0.92);
+		margin-bottom: 15svh;
+	}
+
+	.tour {
+		margin-top: 100svh;
 
 		dl > div {
 			display: flex;

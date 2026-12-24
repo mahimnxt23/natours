@@ -23,7 +23,7 @@ export const tours = [
 		difficulty: 'Easy',
 		priceUsd: 297,
 		summary:
-			'Three days along the coast. You sail out to the great arch, walk the tide line at low water and sleep in a warm harbour hotel every night.',
+			'Three days along the coast. You sail out on a tall ship at dusk, walk the tide line at low water and sleep in a warm harbour hotel every night.',
 	},
 	{
 		slug: 'forest-hiker',
