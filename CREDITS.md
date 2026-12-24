@@ -9,8 +9,8 @@ Everything here is free to use. The code is in this repository; the pictures, mo
 | Skies: Kloppenheim 06, Belfast Sunset, Table Mountain 2 (pure sky versions) | All scenes | [Poly Haven](https://polyhaven.com), CC0 |
 | Models: Ship Pinnace, Coastal Cliff 02, Coast Rocks 05, Fir Tree 01 | Sea and valley scenes | [Poly Haven](https://polyhaven.com), CC0 |
 | Texture: Rock Face 03 | Cliffs | [Poly Haven](https://polyhaven.com), CC0 |
-| Photos nat-1 to nat-9 | Photo worlds, forest scene | Part of the original Natours course project this site started from |
-| Depth maps of the photos | Photo worlds, forest scene | Made with [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small), Apache 2.0 |
+| Photos nat-1 to nat-9 | About section, forest scene | Part of the original Natours course project this site started from |
+| Depth map of the forest photo | Forest scene | Made with [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small), Apache 2.0 |
 | National Park typeface | All text | SIL Open Font Licence |
 
 The lake in the valley is invented; the real valley is dry land. The snow in the Teton scene is computed from how steep the ground is.

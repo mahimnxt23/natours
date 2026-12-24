@@ -4,7 +4,6 @@ import Lenis from 'lenis';
 import { journeyPosition } from '../lib/journey';
 import { motionWanted, saveMotion } from '../lib/motion';
 import { input } from '../world/state';
-import { setUpPhotos } from './photo-dialog';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,11 +81,8 @@ function startMotion(): () => void {
 	if (document.readyState === 'complete') load();
 	else addEventListener('load', () => setTimeout(load, 50), { once: true });
 
-	smooth = lenis;
-
 	return () => {
 		stopped = true;
-		smooth = undefined;
 		unmount();
 		animations.revert();
 		gsap.ticker.remove(tick);
@@ -98,9 +94,6 @@ function startMotion(): () => void {
 }
 
 let stop: (() => void) | undefined;
-let smooth: Lenis | undefined;
-
-setUpPhotos((open) => (open ? smooth?.stop() : smooth?.start()));
 
 function setMotion(on: boolean) {
 	stop?.();

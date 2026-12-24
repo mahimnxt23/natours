@@ -3,9 +3,9 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { EquirectangularReflectionMapping, Group, MathUtils, NeutralToneMapping, PerspectiveCamera } from 'three';
 import type { Quality } from '../lib/quality';
 import { loadPicture } from './assets';
-import { PhotoWorld } from './PhotoWorld';
 import { settings, type Settings } from './settings';
 import { createView, viewAt, type StageName, type View } from './shots';
+import { ForestPhoto } from './stages/ForestPhoto';
 import { Ridge } from './stages/Ridge';
 import { Sea } from './stages/Sea';
 import { Valley } from './stages/Valley';
@@ -106,7 +106,7 @@ function Stages({ view, stage, options, onReady }: { view: View; stage: StageNam
 	const content: Record<StageName, React.ReactNode> = {
 		valley: <Valley settings={options} />,
 		sea: <Sea settings={options} />,
-		forest: <PhotoWorld name="forest" progress={() => view.along} />,
+		forest: <ForestPhoto progress={() => view.along} />,
 		ridge: <Ridge settings={options} />,
 	};
 	const [start] = useState(stage);
@@ -136,24 +136,8 @@ export function World({ quality, veil, onReady }: WorldProps) {
 			gl={{ alpha: false, antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
 			resize={{ scroll: false }}
 		>
-			<Pause />
 			<Director view={view} veil={veil} onStage={setStage} />
 			<Stages view={view} stage={stage} options={options} onReady={onReady} />
 		</Canvas>
 	);
-}
-
-/** Stops drawing while an opened photo covers the page. */
-function Pause() {
-	const set = useThree((state) => state.set);
-	const invalidate = useThree((state) => state.invalidate);
-	useEffect(() => {
-		const listen = () => {
-			set({ frameloop: input.paused ? 'never' : 'always' });
-			if (!input.paused) invalidate();
-		};
-		addEventListener('natours:pause', listen);
-		return () => removeEventListener('natours:pause', listen);
-	}, [set, invalidate]);
-	return null;
 }

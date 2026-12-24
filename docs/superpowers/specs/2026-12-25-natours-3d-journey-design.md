@@ -12,7 +12,7 @@ Turn Natours, an old one-page CSS practice site for a fictional tour company, in
 - Stack is our choice. Hosting moves to Netlify and GitHub Pages is retired.
 - Booking is on hold and will be designed later.
 - The world must look as real as possible. This replaced the first low-poly version after the owner judged it on 2026-12-25.
-- Each of the three photos in the about section opens as its own world.
+- The three photos in the about section are plain pictures. Opening them as full-screen worlds was built, tried and withdrawn as too much.
 - All three tours are on the home page.
 - Work is committed in small, organized steps, never one huge commit.
 
@@ -38,9 +38,9 @@ A fixed full-screen canvas sits behind normal HTML sections. Scroll position mov
 | # | Scene | World | HTML content |
 |---|---|---|---|
 | 1 | Arrival | Yosemite Valley from real elevation data with an invented lake, afternoon sun; the word "Outdoors" stands behind the peaks; slight mouse parallax | Logo, "Outdoors is where life happens", "Discover our tours" (goes to scene 3) |
-| 2 | Valley | Camera glides over the lake towards Half Dome | About text; four benefits; photos nat-1 to nat-3 floating in layers, each opens full screen as a photo world with depth |
+| 2 | Valley | Camera glides over the lake towards Half Dome | About text; four benefits; photos nat-1 to nat-3 floating in layers |
 | 3a | The Sea Explorer | Reflecting sea at sunset, tall ship, scanned cliffs, gulls | Name, facts, price, "Explore this tour" |
-| 3b | The Forest Hiker | Photo nat-6 with measured depth, moving clouds and drifting mist | Same |
+| 3b | The Forest Hiker | Photo nat-6 with measured depth, moving clouds | Same |
 | 3c | The Snow Adventurer | Teton Range from real elevation data, computed snow cover, falling snow | Same |
 | 4 | Stories | Night, stars, campfire with flickering light | Two testimonials |
 | 5 | Dawn | Base camp with tents at first light | Closing line, links back to the three tours, footer |

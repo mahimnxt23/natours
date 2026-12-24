@@ -1,15 +1,15 @@
-"""Prepares the photos that open as worlds: enlarges small ones and cleans their depth maps.
+"""Prepares the forest photo and cleans its depth map.
 
     python tools/assets/photos.py <photos folder> <depth folder> <worlds folder>
 
-Depth maps come from Depth Anything V2 Small: white is near, black is far, same size as the photo.
+The depth map comes from Depth Anything V2 Small: white is near, black is far, same size as the photo.
 """
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageFilter
 
-NAMES = {1: "river", 2: "road", 3: "mountain-path", 6: "forest"}
+NAMES = {6: "forest"}
 photos, depths, out = map(Path, sys.argv[1:4])
 
 for number, name in NAMES.items():

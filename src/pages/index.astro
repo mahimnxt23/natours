@@ -7,7 +7,6 @@ import ridge from '../assets/photos/nat-3.jpg';
 import MotionSwitch from '../components/MotionSwitch.astro';
 import TrailNav from '../components/TrailNav.astro';
 import Stills from '../components/Stills.astro';
-import PhotoDialog from '../components/PhotoDialog.astro';
 import { tours, type Tour } from '../data/tours';
 import Base from '../layouts/Base.astro';
 
@@ -26,9 +25,9 @@ const benefits = [
 ];
 
 const photos = [
-	{ name: 'river', image: river, alt: 'A still river below tall granite cliffs and pine trees', depth: 0.25, title: 'The quiet river', text: 'Low water, warm stones and cliffs that keep the wind out. A good place to do nothing for an hour.' },
-	{ name: 'road', image: road, alt: 'A cyclist on a winding road through open hills at dusk', depth: 0.6, title: 'The open road', text: 'The last climb of the day. From here it rolls downhill all the way to dinner.' },
-	{ name: 'mountainPath', image: ridge, alt: 'A hiker on a narrow green ridge at sunset', depth: 1, title: 'The green ridge', text: 'One path, a drop on both sides and the evening sun in your face.' },
+	{ image: river, alt: 'A still river below tall granite cliffs and pine trees', depth: 0.25 },
+	{ image: road, alt: 'A cyclist on a winding road through open hills at dusk', depth: 0.6 },
+	{ image: ridge, alt: 'A hiker on a narrow green ridge at sunset', depth: 1 },
 ];
 
 const factsOf = (tour: Tour) => [
@@ -78,11 +77,10 @@ const factsOf = (tour: Tour) => [
 			</div>
 			<div class="photos" data-photos>
 				{
-					photos.map(({ name, title, image, alt, depth }) => (
-						<button class="photo" type="button" data-depth={depth} data-open-photo={name}>
+					photos.map(({ image, alt, depth }) => (
+						<div class="photo" data-depth={depth}>
 							<Picture src={image} alt={alt} formats={['avif', 'webp']} widths={[320, 560, 1000]} sizes="(width < 60rem) 60vw, 26vw" />
-							<span>Step into {title.toLowerCase()}</span>
-						</button>
+						</div>
 					))
 				}
 			</div>
@@ -137,8 +135,6 @@ const factsOf = (tour: Tour) => [
 			Skies, ship, cliffs and trees come from <a href="https://polyhaven.com">Poly Haven</a>.
 		</p>
 	</footer>
-
-	<PhotoDialog photos={photos.map(({ name, title, text }) => ({ name, title, text }))} />
 </Base>
 
 <script>
@@ -294,31 +290,8 @@ const factsOf = (tour: Tour) => [
 		position: absolute;
 		width: 46%;
 		overflow: hidden;
-		padding: 0;
-		border: 0;
-		background: var(--fjord);
-		color: var(--snow);
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
 		border-radius: 0.5rem 3rem 0.5rem 3rem;
 		box-shadow: 0 2rem 4rem -1rem rgb(6 34 40 / 0.7);
-
-		:global(img) {
-			transition: scale 0.7s var(--ease);
-		}
-
-		&:hover :global(img) {
-			scale: 1.06;
-		}
-
-		span {
-			position: absolute;
-			inset: auto 0 0;
-			padding: 2.5rem 1.1rem 0.8rem;
-			background: linear-gradient(transparent, rgb(8 26 30 / 0.85));
-			font-weight: 650;
-		}
 
 		&:nth-child(1) {
 			left: 12%;
