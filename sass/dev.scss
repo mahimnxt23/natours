@@ -1,4 +1,0 @@
-// Entry point for "npm start" only. It adds the icon font that the production
-// build ("npm run build-css") prepends with concat, so icons also show in dev.
-@use "../css/icon-font";
-@use "main";
