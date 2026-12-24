@@ -1,0 +1,111 @@
+---
+interface Props {
+	stops: { id: string; label: string }[];
+}
+
+const { stops } = Astro.props;
+---
+
+<nav class="trail" aria-label="Sections">
+	<ol>
+		{
+			stops.map(({ id, label }) => (
+				<li>
+					<a href={`#${id}`} data-stop={id}>
+						<span>{label}</span>
+					</a>
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<style lang="scss">
+	.trail {
+		position: fixed;
+		z-index: 4;
+		right: clamp(0.5rem, 2vw, 2rem);
+		top: 50%;
+		translate: 0 -50%;
+	}
+
+	ol {
+		position: relative;
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		// The path walked so far.
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			right: 1.0625rem;
+			top: 1.375rem;
+			bottom: 1.375rem;
+			width: 2px;
+			background: rgb(255 255 255 / 0.4);
+		}
+
+		&::after {
+			background: var(--snow);
+			transform-origin: top;
+			scale: 1 var(--walked, 0);
+		}
+	}
+
+	a {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.75rem;
+		color: var(--snow);
+		text-decoration: none;
+
+		&::after {
+			content: '';
+			box-sizing: border-box;
+			width: 1rem;
+			height: 1rem;
+			border: 2px solid var(--snow);
+			border-radius: 50%;
+			background: var(--fjord);
+			scale: 0.7;
+			transition: scale 0.3s var(--ease), background-color 0.3s;
+		}
+	}
+
+	span {
+		position: absolute;
+		right: 2.5rem;
+		white-space: nowrap;
+		padding: 0.2rem 0.7rem;
+		border-radius: 1rem;
+		background: var(--fjord);
+		font-size: 0.9375rem;
+		opacity: 0;
+		translate: 0.5rem 0;
+		transition: opacity 0.2s, translate 0.3s var(--ease);
+	}
+
+	a:hover span,
+	a:focus-visible span {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	a[aria-current]::after {
+		scale: 1;
+		background: var(--sun);
+	}
+
+	@media (width < 48rem) {
+		.trail {
+			display: none;
+		}
+	}
+</style>
