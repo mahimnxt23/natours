@@ -11,6 +11,9 @@ Turn Natours, an old one-page CSS practice site for a fictional tour company, in
 - No control may look like a browser default.
 - Stack is our choice. Hosting moves to Netlify and GitHub Pages is retired.
 - Booking is on hold and will be designed later.
+- The world must look as real as possible. This replaced the first low-poly version after the owner judged it on 2026-12-25.
+- Each of the three photos in the about section opens as its own world.
+- All three tours are on the home page.
 - Work is committed in small, organized steps, never one huge commit.
 
 ## Goals
@@ -19,7 +22,7 @@ Turn Natours, an old one-page CSS practice site for a fictional tour company, in
 
 ## Non-goals (this round)
 - Booking form, calendar, dropdowns, number stepper, database, server functions, e-mails, payments, accounts, admin, CMS.
-- Sound, multiple languages, photorealistic graphics, bought 3D models.
+- Sound, multiple languages, bought 3D models.
 
 ## Anti-goals
 - A slow loader before any content. Text that only exists inside the 3D canvas. Scroll that feels stuck or hijacked. Buttons that lead nowhere.
@@ -34,11 +37,11 @@ A fixed full-screen canvas sits behind normal HTML sections. Scroll position mov
 
 | # | Scene | World | HTML content |
 |---|---|---|---|
-| 1 | Arrival | Low-poly mountains, mist, sunrise; slight mouse parallax | Logo, "Outdoors is where life happens", "Discover our tours" (goes to scene 3) |
-| 2 | Valley | Camera glides down a river valley | About text; four benefits; photos nat-1 to nat-3 floating in layers |
-| 3a | The Sea Explorer | Animated sea, rock arch, warm orange light | Name, facts, price, "Explore this tour" |
-| 3b | The Forest Hiker | Dense instanced pines, green light, drifting particles | Same |
-| 3c | The Snow Adventurer | Snowy ridge, falling snow, blue-violet light | Same |
+| 1 | Arrival | Yosemite Valley from real elevation data with an invented lake, afternoon sun; the word "Outdoors" stands behind the peaks; slight mouse parallax | Logo, "Outdoors is where life happens", "Discover our tours" (goes to scene 3) |
+| 2 | Valley | Camera glides over the lake towards Half Dome | About text; four benefits; photos nat-1 to nat-3 floating in layers, each opens full screen as a photo world with depth |
+| 3a | The Sea Explorer | Reflecting sea at sunset, tall ship, scanned cliffs, gulls | Name, facts, price, "Explore this tour" |
+| 3b | The Forest Hiker | Photo nat-6 with measured depth, moving clouds and drifting mist | Same |
+| 3c | The Snow Adventurer | Teton Range from real elevation data, computed snow cover, falling snow | Same |
 | 4 | Stories | Night, stars, campfire with flickering light | Two testimonials |
 | 5 | Dawn | Base camp with tents at first light | Closing line, links back to the three tours, footer |
 
@@ -64,7 +67,8 @@ Page changes use a short transition. A designed 404 page is included.
 - Photos: nat-5 (sea), nat-6 (forest), nat-7 (snow), nat-8 and nat-9 (stories), resized to modern formats. The background video is dropped.
 
 ## Look
-- Stylised low-poly world, generated in code, with flat shading, fog and strong light per scene.
+- Realistic world: measured terrain, an aerial photo on the ground, baked sunlight and shade, scanned rocks and trees, photographed skies, water with real reflections. All sources are free and listed in CREDITS.md.
+- Scenes that cannot join in one place change behind a short bank of mist.
 - Brand colours carry over: green #7ed56f to #28b485; orange #ffb900 to #ff7730 (sea); blue-violet #2998ff to #5643fa (snow). The logo stays.
 - Typography, spacing and motion details are the builder's, but must not read as a generic template. Fonts are self-hosted.
 
