@@ -1,6 +1,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { EquirectangularReflectionMapping, MathUtils, NeutralToneMapping, PerspectiveCamera, Vector3, type Group, type Object3D } from 'three';
+import { EquirectangularReflectionMapping, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, Vector3, WebGLRenderTarget, type Camera, type Group, type Object3D, type Texture, type WebGLRenderer } from 'three';
+import { Pace } from '../lib/pace';
 import type { Quality } from '../lib/quality';
 import { loadPicture } from './assets';
 import type { WorldEvents } from './mount';
@@ -24,7 +25,10 @@ type Loaded = Map<StageName, Group>;
 const WARM_FRAMES = 4;
 /** After this many milliseconds the journey starts without the stages that are still loading. */
 const PATIENCE = 20000;
-const MEASURED_FRAMES = 40;
+const MEASURED_FRAMES = 24;
+const FEWEST_PIXELS = 420_000;
+/** Seconds per frame that no setting can turn into motion. Such a device gets the pictures instead. */
+const HOPELESS = 1 / 7;
 
 interface DirectorProps {
 	view: View;
@@ -36,25 +40,61 @@ interface DirectorProps {
 	events: WorldEvents;
 }
 
+async function loadSky(file: string): Promise<Texture> {
+	const sky = await loadPicture(file);
+	sky.mapping = EquirectangularReflectionMapping;
+	return sky;
+}
+
+/** Lets the graphics driver translate all programs at once and in the background, instead of one by one while the page waits. */
+async function translate(gl: WebGLRenderer, camera: Camera, loaded: Loaded, skies: Map<StageName, Texture>): Promise<void> {
+	const mirror = new WebGLRenderTarget(1, 1);
+	const work: Promise<unknown>[] = [];
+	for (const [name, group] of loaded) {
+		// A scene of its own, so only this stage's lights and sky count.
+		const stage = new Scene();
+		const file = reflections[name];
+		if (file) {
+			const sky = await loadSky(file);
+			skies.set(name, sky);
+			stage.environment = sky;
+		}
+		stage.children.push(group);
+		group.visible = true;
+		work.push(gl.compileAsync(stage, camera));
+		// Things reflected in water are drawn into a texture, which needs programs of its own.
+		gl.setRenderTarget(mirror);
+		work.push(gl.compileAsync(stage, camera));
+		gl.setRenderTarget(null);
+		group.visible = false;
+	}
+	await Promise.all(work);
+	mirror.dispose();
+}
+
 /** Prepares every stage, then moves the camera, switches stages and draws the mist between them. */
 function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorProps) {
 	const scene = useThree((state) => state.scene);
 	const size = useThree((state) => state.size);
 	const setDpr = useThree((state) => state.setDpr);
+	const gl = useThree((state) => state.gl);
 	const memory = useMemo(
 		() => ({
-			phase: 'load' as 'load' | 'warm' | 'measure' | 'open',
+			phase: 'load' as 'load' | 'translate' | 'warm' | 'measure' | 'open' | 'closed',
 			since: performance.now(),
 			queue: [] as StageName[],
 			frames: 0,
 			spent: 0,
-			budget: pixels,
+			rounds: 0,
+			hopeless: 0,
+			pace: new Pace(pixels, Math.min(pixels, Math.max(FEWEST_PIXELS, size.width * size.height * 0.2))),
+			lean: false,
 			journey: input.journey,
 			x: 0,
 			y: 0,
-			slow: 0,
 			veil: 0,
 			ending: 0,
+			skies: new Map<StageName, Texture>(),
 			stage: '' as StageName | '',
 			position: new Vector3(),
 			target: new Vector3(),
@@ -62,21 +102,28 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 		[pixels],
 	);
 
-	const fit = () => setDpr(Math.min(devicePixelRatio, pixelRatio, Math.sqrt(memory.budget / (size.width * size.height))));
+	const fit = () => {
+		const most = memory.pace.pixels(memory.stage || names[0]);
+		setDpr(Math.min(devicePixelRatio, pixelRatio, Math.sqrt(most / (size.width * size.height))));
+	};
 	useEffect(fit, [size.width, size.height]);
 
 	const show = (stage: StageName) => {
 		memory.stage = stage;
+		memory.pace.enter(stage);
+		fit();
 		loaded.forEach((group, name) => (group.visible = name === stage));
 		veil.style.backgroundColor = mist[stage];
-		const file = reflections[stage];
-		if (!file) return;
-		loadPicture(file).then((sky) => {
-			if (memory.stage !== stage) return;
-			sky.mapping = EquirectangularReflectionMapping;
-			scene.environment = sky;
-			scene.environmentIntensity = 0.45;
-		});
+		scene.environmentIntensity = 0.45;
+		const sky = memory.skies.get(stage);
+		if (sky) scene.environment = sky;
+		else if (reflections[stage]) {
+			// This stage arrived after the others were prepared.
+			loadSky(reflections[stage]).then((late) => {
+				memory.skies.set(stage, late);
+				if (memory.stage === stage) scene.environment = late;
+			}, () => {});
+		}
 	};
 
 	/** Without culling, everything in the stage is sent to the graphics card at once. */
@@ -85,6 +132,15 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 			if (!on) part.userData.culled = part.frustumCulled;
 			part.frustumCulled = on ? part.userData.culled : false;
 		});
+
+	/** Leaves out the trees around each measured one, on devices that need it. */
+	const thin = () => {
+		if (memory.lean === memory.pace.lean) return;
+		memory.lean = memory.pace.lean;
+		loaded.get('valley')?.traverse((part) => {
+			if (part.layers.mask === 2) part.visible = !memory.lean;
+		});
+	};
 
 	useFrame(({ camera }, frameTime) => {
 		const delta = Math.min(frameTime, 0.1);
@@ -98,6 +154,7 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 			lens.updateProjectionMatrix();
 		}
 
+		if (m.phase === 'closed') return;
 		if (m.phase !== 'open') {
 			const start = viewAt(input.journey, view, tall).stage;
 			if (m.phase === 'load') {
@@ -105,8 +162,11 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 				if (loaded.size < names.length && !(late && loaded.has(start))) return;
 				// The stage the visitor sees first comes last, because it stays.
 				m.queue = names.filter((name) => loaded.has(name) && name !== start).concat(start);
-				m.phase = 'warm';
+				m.phase = 'translate';
+				// If this fails, the programs are made one by one while warming up.
+				translate(gl, camera, loaded, m.skies).catch(() => {}).finally(() => (m.phase = 'warm'));
 			}
+			if (m.phase === 'translate') return;
 			if (m.phase === 'warm') {
 				if (m.frames === 0) {
 					show(m.queue[0]);
@@ -124,18 +184,30 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 				// The first frames still carry work from before, so they do not count.
 				viewAt(input.journey, view, tall);
 				if (++m.frames > 8) m.spent += frameTime;
-				if (m.frames === 8 + MEASURED_FRAMES) {
+				if (m.frames < 8 + MEASURED_FRAMES) {
+					// Keep measuring.
+				} else {
 					const average = m.spent / MEASURED_FRAMES;
-					if (average > 0.018) {
-						m.budget = Math.max(Math.min(m.budget, 700_000), m.budget * MathUtils.clamp(0.0145 / average, 0.4, 1));
-						fit();
+					const changed = m.pace.judge(m.stage, average);
+					m.frames = m.spent = 0;
+					if (changed) fit();
+					thin();
+					if (changed && ++m.rounds < 4) {
+						// Look again with fewer pixels.
+					} else if (average > HOPELESS && ++m.hopeless < 3) {
+						// It may only be busy for a moment.
+					} else if (average > HOPELESS) {
+						m.phase = 'closed';
+						events.onFail();
+					} else {
+						names.forEach((name) => name !== m.stage && m.pace.guess(name, m.stage));
+						m.journey = input.journey;
+						if (view.stage !== m.stage) show(view.stage);
+						m.position.copy(view.position);
+						m.target.copy(view.target);
+						m.phase = 'open';
+						events.onReady();
 					}
-					m.journey = input.journey;
-					if (view.stage !== m.stage) show(view.stage);
-					m.position.copy(view.position);
-					m.target.copy(view.target);
-					m.phase = 'open';
-					events.onReady();
 				}
 			}
 			camera.position.copy(view.position);
@@ -173,13 +245,8 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 		camera.rotateY(m.x * -0.035);
 		camera.rotateX(m.y * -0.018);
 
-		// A device that still cannot keep up gets fewer pixels.
-		m.slow = frameTime > 0.025 && frameTime < 0.5 ? m.slow + 1 : Math.max(0, m.slow - 2);
-		if (m.slow === 50 && m.budget > 500_000) {
-			m.budget *= 0.75;
-			m.slow = 0;
-			fit();
-		}
+		if (m.pace.feed(m.stage, frameTime)) fit();
+		thin();
 	}, -1);
 	return null;
 }
