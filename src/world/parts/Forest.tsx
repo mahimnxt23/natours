@@ -65,9 +65,12 @@ export function Forest({ heights, count, copies, sharp }: Props) {
 		const at = new Vector3();
 		const tint = new Color();
 		const lists = Array.from({ length: BANDS * 2 * 2 }, () => ({ matrices: [] as number[], tints: [] as number[] }));
-		for (let i = 0; i < count * copies; i++) {
+		// Near trees first: the graphics card then skips most of what stands behind them.
+		const order = Array.from({ length: count }, (_, n) => n).sort((a, b) => places[a * 3] - places[b * 3]);
+		for (let n = 0; n < count * copies; n++) {
+			const copy = n % copies;
+			const i = order[Math.floor(n / copies)] + copy * count;
 			const k = (i % count) * 3;
-			const copy = Math.floor(i / count);
 			const spread = copy ? 0.0035 : 0;
 			const u = places[k] / 32768 + Math.sin(i * 12.99) * spread * 1.8;
 			const v = places[k + 1] / 32768 + Math.cos(i * 78.23) * spread;
@@ -89,6 +92,8 @@ export function Forest({ heights, count, copies, sharp }: Props) {
 			const mesh = new InstancedMesh(shapes[n % 2], material, matrices.length / 16);
 			mesh.instanceMatrix.array.set(matrices);
 			mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(tints), 3);
+			// Before the land, so no light is computed for ground that trees hide.
+			mesh.renderOrder = -1;
 			// Layer 1 is not mirrored in the lake. One tree of each group is enough there.
 			if (Math.floor(n / 2) % 2) mesh.layers.set(1);
 			return [mesh];

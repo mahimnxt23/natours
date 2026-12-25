@@ -21,6 +21,9 @@ export const shots: Shot[] = [
 	{ stage: 'ridge', at: [92, 96, 128], look: [-70, 118, -60], lookTall: [-60, 80, -60] },
 ];
 
+/** Camera positions within one stage. */
+export const placesIn = (stage: StageName): Point[] => shots.filter((shot) => shot.stage === stage).map((shot) => shot.at);
+
 /** How far the camera travels into a stage while the page scrolls towards it. */
 const approach: Record<StageName, number> = { valley: 60, sea: 34, forest: 0.6, ridge: 46 };
 

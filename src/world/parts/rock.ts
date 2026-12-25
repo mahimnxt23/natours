@@ -41,7 +41,14 @@ export function addRelief(shader: WebGLProgramParametersWithUniforms, rock: Text
 			vec3 slope = vec3(0.0);
 			float broad = sharpen(stone(vec2(0.017, 0.007), side, 1900.0, slope));
 			float middle = sharpen(stone(vec2(0.071, 0.034), side, 330.0, slope));
-			float fine = sharpen(stone(vec2(0.31, 0.23), side, 45.0, slope));
+			// The finest grain fades out before it gets smaller than a pixel. Far land then costs a third less.
+			float grain = smoothstep(260.0, 120.0, distance(vPlace, cameraPosition));
+			float fine = 0.5;
+			if (grain > 0.0) {
+				vec3 small = vec3(0.0);
+				fine = mix(0.5, sharpen(stone(vec2(0.31, 0.23), side, 45.0, small)), grain);
+				slope += small * grain;
+			}
 			float steep = smoothstep(0.88, 0.55, facing.y);
 			float relief = 1.0;
 			vec2 lit = texture2D(baked, vMap).rg;

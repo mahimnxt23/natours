@@ -9,6 +9,7 @@ import { Sky } from '../parts/Sky';
 import { Terrain } from '../parts/Terrain';
 import { Water } from '../parts/Water';
 import type { Settings } from '../settings';
+import { placesIn } from '../shots';
 
 /** One unit is ten metres. The lake fills the valley up to 1235 m. */
 const LAKE = 1235;
@@ -23,6 +24,7 @@ export const valleyAir: Air = {
 	sun: new Vector3(Math.sin(SUN), 0.577, -Math.cos(SUN)).normalize(),
 	density: 0.00075,
 };
+const seenFrom = placesIn('valley');
 const water = new Color('#123a38');
 const sunlight = new Color('#4a4a40');
 
@@ -58,7 +60,7 @@ export function Valley({ settings }: { settings: Settings }) {
 			<Sky file="sky-valley.webp" sunAt={0.585} azimuth={SUN} horizon={valleyAir.colour} />
 			<hemisphereLight args={['#bcd3ee', '#5f6350', 1.5]} />
 			<directionalLight position={valleyAir.sun.clone().multiplyScalar(100)} color="#ffd9a6" intensity={5.2} />
-			<Terrain heights={heights} step={settings.valleyStep} place={placeInValley} material={material} scratch={scratch} />
+			<Terrain heights={heights} step={settings.valleyStep} place={placeInValley} material={material} scratch={scratch} seenFrom={seenFrom} reach={280} />
 			<Forest heights={heights} count={settings.trees} copies={settings.treeCopies} sharp={settings.sharp} />
 			<Water size={3400} centre={[0, 0, -900]} colour={water} sunColour={sunlight} air={valleyAir} detail={4} roughness={0.3} speed={0.25} mirror={settings.mirror} />
 			<Gulls count={5} centre={[62, 17, -345]} radius={16} size={1.1} air={valleyAir} />

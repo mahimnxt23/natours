@@ -52,7 +52,7 @@ export function Sky({ file, sunAt, azimuth, horizon, brightness = 1 }: Props) {
 		[picture, sunAt, azimuth, horizon, brightness],
 	);
 	return (
-		<mesh material={material} frustumCulled={false} renderOrder={-10}>
+		<mesh material={material} frustumCulled={false} renderOrder={10}>
 			<sphereGeometry args={[10, 48, 24]} />
 		</mesh>
 	);

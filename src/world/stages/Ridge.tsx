@@ -7,11 +7,13 @@ import { addRelief } from '../parts/rock';
 import { Sky } from '../parts/Sky';
 import { Terrain } from '../parts/Terrain';
 import type { Settings } from '../settings';
+import { placesIn } from '../shots';
 
 /** One unit is ten metres. */
 const place = (u: number, v: number, metres: number, out: Vector3) =>
 	out.set((u - 0.5) * 804, (metres - 2600) / 10, (v - 0.5) * 890);
 
+const seenFrom = placesIn('ridge');
 const SUN = 0.35;
 const air: Air = {
 	colour: new Color('#b4cbe2'),
@@ -91,7 +93,7 @@ export function Ridge({ settings }: { settings: Settings }) {
 			<Sky file="sky-snow.webp" sunAt={0.64} azimuth={SUN} horizon={air.colour} />
 			<hemisphereLight args={['#a9c8f2', '#8fa3bd', 1.7]} />
 			<directionalLight position={[88, 40, -22]} color="#ffdfb4" intensity={4.4} />
-			<Terrain heights={heights} step={settings.ridgeStep} place={place} material={material} scratch={scratch} />
+			<Terrain heights={heights} step={settings.ridgeStep} place={place} material={material} scratch={scratch} seenFrom={seenFrom} reach={230} />
 			<Snowfall count={settings.snow} />
 		</>
 	);
