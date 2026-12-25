@@ -27,6 +27,17 @@
 	text-size-adjust: 100%;
 }
 
+// Pages fade into each other. Browsers without this simply switch.
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+::view-transition-group(root) {
+	animation-duration: 0.5s;
+}
+
 [data-loading='on'] {
 	overflow: hidden;
 	scrollbar-gutter: stable;
