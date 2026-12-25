@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { journeyPosition } from '../lib/journey';
 import { motionWanted, saveMotion } from '../lib/motion';
 import { input } from '../world/state';
+import { cancelLoading, finishLoading, showProgress, startLoading } from './preloader';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,10 +39,33 @@ function hasWebGL(): boolean {
 	return Boolean(document.createElement('canvas').getContext('webgl2'));
 }
 
+/**
+ * Draws one text section and its photos once, almost invisibly, while the preloader covers the page.
+ * Otherwise the browser prepares those effects during the first scroll, which shows as a jerk.
+ */
+function rehearse(): () => void {
+	const copy = document.querySelector<HTMLElement>('#about')!.cloneNode(true) as HTMLElement;
+	for (const part of [copy, ...copy.querySelectorAll('*')]) {
+		for (const name of ['id', 'data-scene', 'data-photos', 'data-depth']) part.removeAttribute(name);
+	}
+	copy.inert = true;
+	copy.setAttribute('aria-hidden', 'true');
+	copy.style.cssText = 'position: fixed; inset: 0; z-index: 21; margin: 0; opacity: 0.005; pointer-events: none';
+	document.body.append(copy);
+	return () => copy.remove();
+}
+
 /** Everything that moves. Returns a function that stops it all. */
 function startMotion(): () => void {
 	let stopped = false;
 	let unmount = () => {};
+	let endRehearsal = () => {};
+
+	const giveUp = () => {
+		// Pictures for this visit only. The saved choice stays as it is.
+		setMotion(false);
+	};
+	startLoading(giveUp);
 
 	const lenis = new Lenis({ autoRaf: false, anchors: true });
 	const tick = (time: number) => lenis.raf(time * 1000);
@@ -68,21 +92,40 @@ function startMotion(): () => void {
 	});
 
 	const load = async () => {
+		try {
+			await start();
+		} catch {
+			giveUp();
+		}
+	};
+	const start = async () => {
 		if (stopped) return;
 		if (!hasWebGL()) {
 			delete root.dataset.motion;
+			cancelLoading();
 			motionSwitch.hidden = true;
 			return;
 		}
+		endRehearsal = rehearse();
 		const { mountWorld } = await import('../world/mount');
 		if (stopped) return;
-		unmount = mountWorld(container, veil, () => (root.dataset.worldState = 'on'));
+		unmount = mountWorld(container, veil, {
+			onProgress: showProgress,
+			onReady: () => {
+				root.dataset.worldState = 'on';
+				endRehearsal();
+				finishLoading();
+			},
+			onFail: giveUp,
+		});
 	};
 	if (document.readyState === 'complete') load();
 	else addEventListener('load', () => setTimeout(load, 50), { once: true });
 
 	return () => {
 		stopped = true;
+		cancelLoading();
+		endRehearsal();
 		unmount();
 		animations.revert();
 		gsap.ticker.remove(tick);
@@ -93,10 +136,13 @@ function startMotion(): () => void {
 	};
 }
 
+clearTimeout((window as Window & { uncover?: number }).uncover);
+
 let stop: (() => void) | undefined;
 
 function setMotion(on: boolean) {
 	stop?.();
+	stop = undefined;
 	if (on) root.dataset.motion = 'on';
 	else delete root.dataset.motion;
 	stop = on ? startMotion() : undefined;

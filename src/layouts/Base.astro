@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import Preloader from '../components/Preloader.astro';
 import '../styles/global.scss';
 
 interface Props {
@@ -25,11 +26,17 @@ const { title, description } = Astro.props;
 			try {
 				const saved = localStorage.getItem('natours-motion');
 				const wanted = saved ? saved === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
-				if (wanted) document.documentElement.dataset.motion = 'on';
+				if (wanted) {
+					document.documentElement.dataset.motion = 'on';
+					document.documentElement.dataset.loading = 'on';
+					// If the page's own script never starts, the cover must not stay.
+					window.uncover = setTimeout(() => delete document.documentElement.dataset.loading, 12000);
+				}
 			} catch {}
 		</script>
 	</head>
 	<body>
+		<Preloader />
 		<slot />
 	</body>
 </html>

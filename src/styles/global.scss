@@ -27,6 +27,11 @@
 	text-size-adjust: 100%;
 }
 
+[data-loading='on'] {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
 @supports not (scrollbar-color: auto) {
 	::-webkit-scrollbar {
 		width: 0.75rem;

@@ -1,10 +1,12 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { EquirectangularReflectionMapping, Group, MathUtils, NeutralToneMapping, PerspectiveCamera } from 'three';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { EquirectangularReflectionMapping, MathUtils, NeutralToneMapping, PerspectiveCamera, Vector3, type Group, type Object3D } from 'three';
 import type { Quality } from '../lib/quality';
 import { loadPicture } from './assets';
-import { settings, type Settings } from './settings';
-import { createView, viewAt, type StageName, type View } from './shots';
+import type { WorldEvents } from './mount';
+import { preloadWorld } from './preload';
+import { settings } from './settings';
+import { createView, shots, viewAt, type StageName, type View } from './shots';
 import { ForestPhoto } from './stages/ForestPhoto';
 import { Ridge } from './stages/Ridge';
 import { Sea } from './stages/Sea';
@@ -15,129 +17,218 @@ const names: StageName[] = ['valley', 'sea', 'forest', 'ridge'];
 const mist: Record<StageName, string> = { valley: '#c9d3d6', sea: '#c4a89b', forest: '#d3dde1', ridge: '#dfe9f2' };
 const reflections: Partial<Record<StageName, string>> = { valley: 'sky-valley.webp', sea: 'sky-sea.webp', ridge: 'sky-snow.webp' };
 
-/** Moves the camera, switches stages and draws the mist between them. */
-function Director({ view, veil, onStage }: { view: View; veil: HTMLElement; onStage: (stage: StageName) => void }) {
-	const scene = useThree((state) => state.scene);
-	const setDpr = useThree((state) => state.setDpr);
-	const memory = useMemo(() => ({ journey: input.journey, x: 0, y: 0, slow: 0, stage: '' }), []);
+/** Stages that have all their files, by name. */
+type Loaded = Map<StageName, Group>;
 
-	useFrame(({ camera, size }, frameTime) => {
+/** Frames each stage is drawn behind the preloader, so nothing is prepared for the first time while scrolling. */
+const WARM_FRAMES = 4;
+/** After this many milliseconds the journey starts without the stages that are still loading. */
+const PATIENCE = 20000;
+const MEASURED_FRAMES = 40;
+
+interface DirectorProps {
+	view: View;
+	veil: HTMLElement;
+	loaded: Loaded;
+	/** Most pixels to draw at the start. */
+	pixels: number;
+	pixelRatio: number;
+	events: WorldEvents;
+}
+
+/** Prepares every stage, then moves the camera, switches stages and draws the mist between them. */
+function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorProps) {
+	const scene = useThree((state) => state.scene);
+	const size = useThree((state) => state.size);
+	const setDpr = useThree((state) => state.setDpr);
+	const memory = useMemo(
+		() => ({
+			phase: 'load' as 'load' | 'warm' | 'measure' | 'open',
+			since: performance.now(),
+			queue: [] as StageName[],
+			frames: 0,
+			spent: 0,
+			budget: pixels,
+			journey: input.journey,
+			x: 0,
+			y: 0,
+			slow: 0,
+			veil: 0,
+			stage: '' as StageName | '',
+			position: new Vector3(),
+			target: new Vector3(),
+		}),
+		[pixels],
+	);
+
+	const fit = () => setDpr(Math.min(devicePixelRatio, pixelRatio, Math.sqrt(memory.budget / (size.width * size.height))));
+	useEffect(fit, [size.width, size.height]);
+
+	const show = (stage: StageName) => {
+		memory.stage = stage;
+		loaded.forEach((group, name) => (group.visible = name === stage));
+		veil.style.backgroundColor = mist[stage];
+		const file = reflections[stage];
+		if (!file) return;
+		loadPicture(file).then((sky) => {
+			if (memory.stage !== stage) return;
+			sky.mapping = EquirectangularReflectionMapping;
+			scene.environment = sky;
+			scene.environmentIntensity = 0.45;
+		});
+	};
+
+	/** Without culling, everything in the stage is sent to the graphics card at once. */
+	const cull = (stage: StageName, on: boolean) =>
+		loaded.get(stage)?.traverse((part: Object3D) => {
+			if (!on) part.userData.culled = part.frustumCulled;
+			part.frustumCulled = on ? part.userData.culled : false;
+		});
+
+	useFrame(({ camera }, frameTime) => {
 		const delta = Math.min(frameTime, 0.1);
 		const m = memory;
-		m.journey = MathUtils.damp(m.journey, input.journey, 4.5, delta);
-		m.x = MathUtils.damp(m.x, input.pointerX, 2, delta);
-		m.y = MathUtils.damp(m.y, input.pointerY, 2, delta);
-
 		const tall = size.width < size.height;
-		camera.layers.enable(1);
-		viewAt(m.journey, view, tall);
-		camera.position.copy(view.position);
-		camera.lookAt(view.target);
-		camera.rotateY(m.x * -0.035);
-		camera.rotateX(m.y * -0.018);
 		const lens = camera as PerspectiveCamera;
 		const fov = tall ? 62 : 42;
+		camera.layers.enable(1);
 		if (lens.fov !== fov) {
 			lens.fov = fov;
 			lens.updateProjectionMatrix();
 		}
 
-		if (m.stage !== view.stage) {
-			m.stage = view.stage;
-			const wanted = view.stage;
-			onStage(wanted);
-			veil.style.background = mist[wanted];
-			const file = reflections[wanted];
-			if (file) {
-				loadPicture(file).then((sky) => {
-					if (m.stage !== wanted) return;
-					sky.mapping = EquirectangularReflectionMapping;
-					scene.environment = sky;
-					scene.environmentIntensity = 0.45;
-				});
+		if (m.phase !== 'open') {
+			const start = viewAt(input.journey, view, tall).stage;
+			if (m.phase === 'load') {
+				const late = performance.now() - m.since > PATIENCE;
+				if (loaded.size < names.length && !(late && loaded.has(start))) return;
+				// The stage the visitor sees first comes last, because it stays.
+				m.queue = names.filter((name) => loaded.has(name) && name !== start).concat(start);
+				m.phase = 'warm';
 			}
+			if (m.phase === 'warm') {
+				if (m.frames === 0) {
+					show(m.queue[0]);
+					cull(m.queue[0], false);
+				}
+				viewAt(shots.findIndex((shot) => shot.stage === m.queue[0]), view, tall);
+				if (++m.frames > WARM_FRAMES) {
+					cull(m.queue[0], true);
+					m.queue.shift();
+					m.frames = 0;
+					events.onProgress(0.85 + 0.15 * (1 - m.queue.length / names.length));
+					if (!m.queue.length) m.phase = 'measure';
+				}
+			} else {
+				// The first frames still carry work from before, so they do not count.
+				viewAt(input.journey, view, tall);
+				if (++m.frames > 8) m.spent += frameTime;
+				if (m.frames === 8 + MEASURED_FRAMES) {
+					const average = m.spent / MEASURED_FRAMES;
+					if (average > 0.018) {
+						m.budget = Math.max(Math.min(m.budget, 700_000), m.budget * MathUtils.clamp(0.0145 / average, 0.4, 1));
+						fit();
+					}
+					m.journey = input.journey;
+					if (view.stage !== m.stage) show(view.stage);
+					m.position.copy(view.position);
+					m.target.copy(view.target);
+					m.phase = 'open';
+					events.onReady();
+				}
+			}
+			camera.position.copy(view.position);
+			camera.lookAt(view.target);
+			return;
 		}
-		veil.style.opacity = view.veil.toFixed(3);
 
-		// A device that stays under about 35 frames a second gets fewer pixels.
-		m.slow = frameTime > 0.028 && frameTime < 0.5 ? m.slow + 1 : Math.max(0, m.slow - 2);
-		if (m.slow === 90) setDpr(1);
+		m.journey = MathUtils.damp(m.journey, input.journey, 4.5, delta);
+		m.x = MathUtils.damp(m.x, input.pointerX, 2, delta);
+		m.y = MathUtils.damp(m.y, input.pointerY, 2, delta);
+		viewAt(m.journey, view, tall);
+
+		// The next stage appears only once the mist is thick, however fast somebody scrolls.
+		const waiting = view.stage !== m.stage || !loaded.has(view.stage);
+		const rushing = m.veil > 0.5 && Math.abs(input.journey - m.journey) > 0.45;
+		const wanted = waiting || rushing ? 1 : view.veil;
+		m.veil += MathUtils.clamp(wanted - m.veil, -delta * 1.7, delta * 3.2);
+		veil.style.opacity = m.veil.toFixed(3);
+		if (view.stage !== m.stage) {
+			if (m.veil > 0.98) {
+				show(view.stage);
+				m.position.copy(view.position);
+				m.target.copy(view.target);
+			}
+		} else {
+			// A little inertia rounds off the corners between the planned shots.
+			const follow = 1 - Math.exp(-7 * delta);
+			m.position.lerp(view.position, follow);
+			m.target.lerp(view.target, follow);
+		}
+		camera.position.copy(m.position);
+		camera.lookAt(m.target);
+		camera.rotateY(m.x * -0.035);
+		camera.rotateX(m.y * -0.018);
+
+		// A device that still cannot keep up gets fewer pixels.
+		m.slow = frameTime > 0.025 && frameTime < 0.5 ? m.slow + 1 : Math.max(0, m.slow - 2);
+		if (m.slow === 50 && m.budget > 500_000) {
+			m.budget *= 0.75;
+			m.slow = 0;
+			fit();
+		}
 	}, -1);
 	return null;
 }
 
-function Stage({ shown, children, onReady }: { shown: boolean; children: React.ReactNode; onReady?: () => void }) {
+/** Joins the list of loaded stages once every file inside it has arrived. */
+function Stage({ name, loaded, children }: { name: StageName; loaded: Loaded; children: React.ReactNode }) {
 	return (
 		<Suspense fallback={null}>
-			<group visible={shown}>
+			<group
+				visible={false}
+				ref={(group) => {
+					if (group) loaded.set(name, group);
+					return () => void loaded.delete(name);
+				}}
+			>
 				{children}
-				{onReady && <Ready onReady={onReady} />}
 			</group>
 		</Suspense>
 	);
 }
 
-/** Reports once, after the first frames are on screen. */
-function Ready({ onReady }: { onReady: () => void }) {
-	const frames = useRef(0);
-	useFrame(() => {
-		if (++frames.current === 3) onReady();
-	});
-	return null;
-}
-
-function Stages({ view, stage, options, onReady }: { view: View; stage: StageName; options: Settings; onReady: () => void }) {
-	// Load the stage in view first, then the next one, so visitors never wait for all of them.
-	const [opened, setOpened] = useState<StageName[]>([stage]);
-	const [ready, setReady] = useState(false);
-	useEffect(() => {
-		setOpened((before) => (before.includes(stage) ? before : [...before, stage]));
-		const next = names[names.indexOf(stage) + 1];
-		if (!ready || !next) return;
-		const timer = setTimeout(() => setOpened((before) => (before.includes(next) ? before : [...before, next])), 400);
-		return () => clearTimeout(timer);
-	}, [stage, ready]);
-
-	const report = useMemo(() => () => {
-		setReady(true);
-		onReady();
-	}, [onReady]);
-
-	const content: Record<StageName, React.ReactNode> = {
-		valley: <Valley settings={options} />,
-		sea: <Sea settings={options} />,
-		forest: <ForestPhoto progress={() => view.along} />,
-		ridge: <Ridge settings={options} />,
-	};
-	const [start] = useState(stage);
-	return names
-		.filter((name) => opened.includes(name))
-		.map((name) => (
-			<Stage key={name} shown={name === stage} onReady={name === start ? report : undefined}>
-				{content[name]}
-			</Stage>
-		));
-}
-
 export interface WorldProps {
 	quality: Quality;
 	veil: HTMLElement;
-	onReady: () => void;
+	events: WorldEvents;
 }
 
-export function World({ quality, veil, onReady }: WorldProps) {
-	const view = useMemo(createView, []);
-	const [stage, setStage] = useState<StageName>(() => viewAt(input.journey, view).stage);
+export function World({ quality, veil, events }: WorldProps) {
 	const options = settings[quality];
+	const view = useMemo(createView, []);
+	const [loaded] = useState<Loaded>(() => new Map());
+	useState(() => preloadWorld(options, (part) => events.onProgress(part * 0.85)));
 	return (
 		<Canvas
-			dpr={[1, options.pixelRatio]}
+			dpr={1}
 			camera={{ fov: 42, near: 0.4, far: 6000 }}
 			gl={{ alpha: false, antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
 			resize={{ scroll: false }}
 		>
-			<Director view={view} veil={veil} onStage={setStage} />
-			<Stages view={view} stage={stage} options={options} onReady={onReady} />
+			<Director view={view} veil={veil} loaded={loaded} pixels={options.pixels} pixelRatio={options.pixelRatio} events={events} />
+			<Stage name="valley" loaded={loaded}>
+				<Valley settings={options} />
+			</Stage>
+			<Stage name="sea" loaded={loaded}>
+				<Sea settings={options} />
+			</Stage>
+			<Stage name="forest" loaded={loaded}>
+				<ForestPhoto progress={() => view.along} />
+			</Stage>
+			<Stage name="ridge" loaded={loaded}>
+				<Ridge settings={options} />
+			</Stage>
 		</Canvas>
 	);
 }
