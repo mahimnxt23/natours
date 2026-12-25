@@ -1,0 +1,214 @@
+---
+// The route of The Sea Explorer as a sea chart. The line follows the scroll: see [data-trail] in src/scripts/journey.ts.
+const coast =
+	'M-9-9H489V92C442 108 430 68 395 80C360 93 372 140 340 150C318 158 300 128 272 132C240 136 236 180 205 180C172 180 180 120 140 118C112 116 108 152 80 160C52 168 40 140-9 152Z';
+const rocks = 'M318 240c4-12 18-14 24-6s-2 18-12 18-15-5-12-12ZM350 222c5-7 15-5 16 2s-6 11-12 9-7-7-4-11ZM338 264c5-5 13-2 12 4s-9 7-12 4-2-6 0-8Z';
+
+/** One line per day. The second is walked, the others are sailed. */
+const legs = [
+	{ line: 'M140 122C134 200 168 262 226 250C276 239 258 182 272 138' },
+	{ line: 'M272 138C292 162 280 208 314 236', onFoot: true },
+	{ line: 'M272 138C268 176 244 206 205 202C160 197 150 164 140 122' },
+];
+
+const stops = [
+	{ id: 'day-1', place: 'Lantern Bay', x: 272, y: 134 },
+	{ id: 'day-2', place: 'Gull Stacks', x: 318, y: 238 },
+	{ id: 'day-3', place: 'Merrow Harbour', x: 140, y: 119 },
+];
+
+const depths = [[36, 214, 9], [92, 262, 24], [60, 322, 41], [176, 316, 38], [226, 300, 27], [388, 170, 6], [424, 226, 15], [408, 300, 33], [352, 336, 36], [236, 218, 11]];
+---
+
+<nav class="chart" aria-label="Route by day" data-trail>
+	<svg viewBox="0 0 480 360" aria-hidden="true">
+		<g class="shallows">
+			<path class="far" d={coast + rocks}></path>
+			<path class="near" d={coast + rocks}></path>
+			<path class="edge" d={coast + rocks}></path>
+		</g>
+		<path class="land" d={coast + rocks}></path>
+		<g class="depths">{depths.map(([x, y, metres]) => <text x={x} y={y}>{metres}</text>)}</g>
+		<g class="rose" transform="translate(436 60)">
+			<circle r="20"></circle>
+			<path d="M0-30 5-5 30 0 5 5 0 30-5 5-30 0-5-5Z"></path>
+		</g>
+		{legs.map(({ line, onFoot }) => <path class:list={['plan', { foot: onFoot }]} d={line}></path>)}
+		{legs.map(({ line }, i) => <path class="done" style={`--leg: ${i}`} pathLength="1" d={line}></path>)}
+	</svg>
+	<ol>
+		{
+			stops.map(({ id, place, x, y }, i) => (
+				<li class={id} style={`left: ${(x / 480) * 100}%; top: ${(y / 360) * 100}%`}>
+					<a href={`#${id}`} data-stop={id}>
+						<b>{i + 1}</b>
+						<span>{place}</span>
+					</a>
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<style lang="scss">
+	.chart {
+		// Without motion the whole route is drawn.
+		--journey: 99;
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 480 / 360;
+		border-radius: 0.5rem 3rem 0.5rem 3rem;
+		background: #2c2140;
+		box-shadow: 0 2rem 4rem -1rem rgb(20 10 30 / 0.7);
+		color: var(--snow);
+	}
+
+	svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	// Depth lines: the coast again, wider and wider.
+	.shallows path {
+		fill: none;
+		stroke-linejoin: round;
+	}
+
+	.far {
+		stroke: #3b2d52;
+		stroke-width: 150;
+	}
+
+	.near {
+		stroke: #4e3c66;
+		stroke-width: 84;
+	}
+
+	.edge {
+		stroke: #6b5480;
+		stroke-width: 32;
+	}
+
+	.land {
+		fill: #e2b98a;
+	}
+
+	.depths {
+		fill: rgb(253 250 240 / 0.45);
+		font-size: 12px;
+		font-weight: 500;
+		text-anchor: middle;
+	}
+
+	.rose {
+		circle {
+			fill: none;
+			stroke: #8a5c3c;
+			stroke-width: 1.5;
+		}
+
+		path {
+			fill: #8a5c3c;
+		}
+	}
+
+	.plan,
+	.done {
+		fill: none;
+		stroke-width: 3.5;
+		stroke-linecap: round;
+	}
+
+	.plan {
+		stroke: rgb(253 250 240 / 0.55);
+		stroke-width: 2.5;
+		stroke-dasharray: 7 8;
+
+		&.foot {
+			stroke-dasharray: 0.1 7;
+			stroke-width: 3.5;
+		}
+	}
+
+	.done {
+		stroke: var(--sun);
+		stroke-dasharray: 1 1.1;
+		stroke-dashoffset: calc(1.02 - 1.02 * clamp(0, var(--journey) - var(--leg), 1));
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		position: absolute;
+	}
+
+	a {
+		position: absolute;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		translate: -50% -50%;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	b {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 1.6rem;
+		height: 1.6rem;
+		border: 2px solid var(--snow);
+		border-radius: 50%;
+		background: #2c2140;
+		font-size: 0.875rem;
+		line-height: 1;
+		transition: scale 0.3s var(--ease), background-color 0.3s, color 0.3s;
+	}
+
+	a:hover b,
+	a[aria-current] b {
+		background: var(--sun);
+		color: #2c2140;
+	}
+
+	a[aria-current] b {
+		scale: 1.2;
+	}
+
+	span {
+		position: absolute;
+		white-space: nowrap;
+		font-size: 0.9375rem;
+		font-weight: 700;
+		line-height: 1.1;
+	}
+
+	// Names of harbours stand on land, the rocks have theirs in the water.
+	.day-1 span,
+	.day-3 span {
+		bottom: 2.4rem;
+		color: #3a2418;
+	}
+
+	// Pushed apart, because the harbours are close together.
+	.day-1 span {
+		translate: 1.6rem 0;
+	}
+
+	.day-3 span {
+		translate: -1.6rem 0;
+	}
+
+	.day-2 span {
+		top: 3.6rem;
+	}
+</style>
