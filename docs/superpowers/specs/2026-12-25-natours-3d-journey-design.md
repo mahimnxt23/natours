@@ -48,7 +48,7 @@ A fixed full-screen canvas sits behind normal HTML sections. Scroll position mov
 Scene 5 is where booking will later live. For now it has no form and no "Book" buttons anywhere; the main action is always "Explore this tour".
 
 ## Experience: tour pages
-The Sea Explorer is built first, to settle the form before the other two follow. Its page keeps to one stage, and each day has its own camera position on a single path (`src/world/shots.ts`). A sea chart in the corner draws the route while the days scroll by, and its numbered stops lead to each day. On phones the chart stands above the days. Pages fade into each other where the browser can do it, and only when motion is welcome.
+The Sea Explorer is built first, to settle the form before the other two follow. Its page keeps to one stage, and each day has its own camera position on a single path (`src/world/shots.ts`). A sea chart in the corner draws the route while the days scroll by, and its numbered stops lead to each day. On phones the chart stands above the days. The Forest Hiker opens on the photo lookout and then walks the lake in the 3D valley. Its seven days are told in five parts, because some days belong together. Its map is drawn from the measured height of that same valley (`tools/assets/contours.mjs`), so the stops lie where the camera passes. Pages fade into each other where the browser can do it, and only when motion is welcome.
 
 `/tours/sea-explorer`, `/tours/forest-hiker`, `/tours/snow-adventurer`. Each has:
 - a hero reusing that tour's 3D scene;
