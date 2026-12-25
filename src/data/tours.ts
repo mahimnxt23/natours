@@ -35,7 +35,7 @@ export const tours = [
 		difficulty: 'Medium',
 		priceUsd: 497,
 		summary:
-			'A week under the pines, following the river from camp to camp. We carry the tents, you carry your lunch.',
+			'A week under the pines, following the lake from camp to camp. We carry the tents, you carry your lunch.',
 	},
 	{
 		slug: 'snow-adventurer',

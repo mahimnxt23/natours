@@ -2,9 +2,11 @@
 import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
 import arch from '../../assets/photos/nat-5.jpg';
+import canoe from '../../assets/photos/nat-8.jpg';
 import Footer from '../../components/Footer.astro';
+import ForestChart from '../../components/ForestChart.astro';
 import SeaChart from '../../components/SeaChart.astro';
-import { itineraries, tourLink, type ItinerarySlug } from '../../data/itineraries';
+import { dated, itineraries, tourLink, type ItinerarySlug } from '../../data/itineraries';
 import { getTour, tours } from '../../data/tours';
 import Journey from '../../layouts/Journey.astro';
 import { inOrder } from '../../lib/pictures';
@@ -20,6 +22,7 @@ const next = tours[(tours.findIndex((other) => other.slug === slug) + 1) % tours
 
 const extras = {
 	'sea-explorer': { Chart: SeaChart, photo: arch, alt: 'A walker in a red jacket on top of a natural stone arch, with the sea running in below', dusk: '34 22 48' },
+	'forest-hiker': { Chart: ForestChart, photo: canoe, alt: 'A paddler with long hair in the front of a canoe on a turquoise lake below dark forest', dusk: '12 32 30' },
 };
 const { Chart, photo, alt, dusk } = extras[slug];
 
@@ -54,11 +57,11 @@ const facts = [
 		<div class="days">
 			<div class="route"><Chart /></div>
 			{
-				days.map((day, i) => (
-					<section class="scene day" id={`day-${i + 1}`} data-scene data-rehearse={i === 0}>
+				dated(days).map((day, i) => (
+					<section class="scene day" id={day.id} data-scene data-rehearse={i === 0}>
 						<div class="copy">
 							<h2>{day.title}</h2>
-							<p class="stretch">Day {i + 1}: {day.stretch}</p>
+							<p class="stretch">{day.when}: {day.stretch}</p>
 							<p>{day.text}</p>
 							<dl class="facts">
 								{day.facts.map(([name, value]) => (
@@ -91,7 +94,7 @@ const facts = [
 	</main>
 
 	<Footer back={{ href: '/', label: 'Back to the start page' }} dusk={dusk} haze={0.6}>
-		<a class="next" href={tourLink(next.slug)}>
+		<a class="next" href={tourLink(next.slug)} style={`--fit: ${Math.min(1, 16 / next.name.length).toFixed(2)}`}>
 			<span>Then try</span>
 			{next.name}
 		</a>
@@ -173,7 +176,7 @@ const facts = [
 		width: clamp(20rem, 27vw, 32rem);
 		pointer-events: none;
 
-		> :global(.chart) {
+		:global(.chart) {
 			position: sticky;
 			top: calc(100svh - clamp(20rem, 27vw, 32rem) * 0.75 - 2.5rem);
 			margin-top: 55svh;
@@ -226,6 +229,8 @@ const facts = [
 	}
 
 	.next {
+		// Longer names are set smaller, so they stay on one line.
+		font-size: calc(1em * var(--fit));
 		color: inherit;
 		text-decoration: none;
 		transition: color 0.2s;
@@ -270,7 +275,7 @@ const facts = [
 			width: auto;
 			margin: 30svh var(--gutter) 0;
 
-			> :global(.chart) {
+			:global(.chart) {
 				position: relative;
 				top: auto;
 				margin: 0;
