@@ -137,6 +137,8 @@ export function viewAt({ shots, paths }: Course, journey: number, view: View, ta
 	if (path === paths[from + 1]) {
 		const along = (j - path.first) / (path.last - path.first);
 		path.at.getPoint(along, view.position);
+		// A smooth curve swings a little past its points. Downwards that would take the camera under the water.
+		view.position.y = Math.max(view.position.y, Math.min(shots[from].at[1], shots[from + 1].at[1]));
 		(tall ? path.lookTall : path.look).getPoint(along, view.target);
 		view.stage = shots[from].stage;
 		view.veil = 0;

@@ -83,7 +83,8 @@ const { legs, stops } = Astro.props;
 	.done {
 		stroke: var(--route, var(--sun));
 		stroke-dasharray: 1 1.1;
-		stroke-dashoffset: calc(1.02 - 1.02 * clamp(0, var(--journey) - var(--leg), 1));
+		// Firefox needs a unit here. Without one it draws the whole route.
+		stroke-dashoffset: calc((1.02 - 1.02 * clamp(0, var(--journey) - var(--leg), 1)) * 1px);
 	}
 
 	ol {
