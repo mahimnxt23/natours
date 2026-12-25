@@ -41,7 +41,13 @@ function follow() {
 }
 
 function hasWebGL(): boolean {
-	return Boolean(document.createElement('canvas').getContext('webgl2'));
+	// Without a graphics card the browser would draw every pixel on the processor, a few frames per second.
+	const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+	if (!gl) return false;
+	const info = gl.getExtension('WEBGL_debug_renderer_info');
+	const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+	gl.getExtension('WEBGL_lose_context')?.loseContext();
+	return !/swiftshader|llvmpipe|softpipe|basic render/i.test(name);
 }
 
 /**
