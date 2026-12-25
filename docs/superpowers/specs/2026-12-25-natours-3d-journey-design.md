@@ -25,7 +25,7 @@ Turn Natours, an old one-page CSS practice site for a fictional tour company, in
 - Sound, multiple languages, bought 3D models.
 
 ## Anti-goals
-- A slow loader before any content. Text that only exists inside the 3D canvas. Scroll that feels stuck or hijacked. Buttons that lead nowhere.
+- Text that only exists inside the 3D canvas. Scroll that feels stuck or hijacked. Buttons that lead nowhere.
 
 ## Approaches considered
 1. **Animate the current HTML** with GSAP. Cheapest, but still reads as the old template.
@@ -37,7 +37,7 @@ A fixed full-screen canvas sits behind normal HTML sections. Scroll position mov
 
 | # | Scene | World | HTML content |
 |---|---|---|---|
-| 1 | Arrival | Yosemite Valley from real elevation data with an invented lake, afternoon sun; the word "Outdoors" stands behind the peaks; slight mouse parallax | Logo, "Outdoors is where life happens", "Discover our tours" (goes to scene 3) |
+| 1 | Arrival | Yosemite Valley from real elevation data with an invented lake, afternoon sun; the word "Outdoors" in the open sky above the peaks, never covered; slight mouse parallax | Logo, "Outdoors is where life happens", "Discover our tours" (goes to scene 3) |
 | 2 | Valley | Camera glides over the lake towards Half Dome | About text; four benefits; photos nat-1 to nat-3 floating in layers |
 | 3a | The Sea Explorer | Reflecting sea at sunset, tall ship, scanned cliffs, gulls | Name, facts, price, "Explore this tour" |
 | 3b | The Forest Hiker | Photo nat-6 with measured depth, moving clouds | Same |
@@ -68,7 +68,8 @@ Page changes use a short transition. A designed 404 page is included.
 
 ## Look
 - Realistic world: measured terrain, an aerial photo on the ground, baked sunlight and shade, scanned rocks and trees, photographed skies, water with real reflections. All sources are free and listed in CREDITS.md.
-- Scenes that cannot join in one place change behind a short bank of mist.
+- Scenes that cannot join in one place change behind a short bank of mist. The change waits until the mist is thick, however fast somebody scrolls.
+- A preloader (a ridge line that draws itself while the sun rises) covers the page until every scene is loaded and has been drawn once. The owner asked for it, because loading during the scroll made the journey jerk. After 7 seconds it offers to continue without motion; without JavaScript or motion it never shows.
 - Brand colours carry over: green #7ed56f to #28b485; orange #ffb900 to #ff7730 (sea); blue-violet #2998ff to #5643fa (snow). The logo stays.
 - Typography, spacing and motion details are the builder's, but must not read as a generic template. Fonts are self-hosted.
 
@@ -81,7 +82,7 @@ Menu, buttons, links, dialog if one is used, scroll progress indicator, scrollba
 - The JavaScript limit below is firm. The menu and motion switch are semantic HTML with small scripts; React loads only with the 3D code. React Aria Components joins when booking brings complex form controls (our call).
 - Tour data lives in one typed source used by home and tour pages.
 - Units with clear edges: scroll progress (no 3D knowledge), camera path, one component per scene, quality settings, HTML sections.
-- Scenes mount only near the viewport, and rendering pauses when the tab is hidden.
+- All scenes load up front and only the current one is drawn. The picture size is capped and adjusted to the speed measured behind the preloader.
 - The old site's files are removed on this branch once replaced. Git history keeps them.
 
 ## Fallbacks and quality
