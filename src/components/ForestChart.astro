@@ -1,0 +1,55 @@
+---
+// The route of The Forest Hiker on a map of the valley in the 3D world. Drawn by tools/assets/contours.mjs.
+import map from '../data/valley-map.json';
+import RouteChart from './RouteChart.astro';
+
+const legs = [
+	{ line: 'M34 262C52 276 84 280 110 266', onFoot: true },
+	{ line: 'M110 266C134 262 150 252 156 228C164 212 190 226 206 232C218 240 230 240 240 236', onFoot: true },
+	{ line: 'M240 236C232 214 246 194 270 184C292 192 268 222 240 236' },
+	{ line: 'M240 236C274 238 300 222 316 208C346 190 352 168 368 152C384 132 398 116 414 112', onFoot: true },
+	{ line: 'M414 112C426 124 418 140 430 152C440 160 436 170 442 180', onFoot: true },
+];
+
+const stops = [
+	{ id: 'day-1', mark: 1, place: 'Heron Camp', x: 110, y: 266, side: 'below' as const },
+	{ id: 'day-2', mark: 3, place: 'Granite Landing', x: 240, y: 236, side: 'below' as const },
+	{ id: 'day-4', mark: 4, place: 'Open water', x: 270, y: 184, side: 'above' as const },
+	{ id: 'day-5', mark: 6, place: 'Cedar Bend', x: 414, y: 112, side: 'above' as const, aside: '-0.8rem' },
+	{ id: 'day-7', mark: 7, place: 'High Saddle', x: 442, y: 180, side: 'below' as const, aside: '-1.8rem' },
+];
+---
+
+<div class="sheet">
+	<RouteChart legs={legs} stops={stops}>
+		{map.heights.map((line, i) => <path class="height" style={`--level: ${i}`} d={line} />)}
+		<path class="lake" d={map.lake} />
+		<circle class="start" cx="34" cy="262" r="5" />
+	</RouteChart>
+</div>
+
+<style lang="scss">
+	.sheet {
+		display: contents;
+		--ground: #1d4a3a;
+	}
+
+	// Higher land is paler, as on a walking map.
+	.height {
+		fill: color-mix(in oklab, #2a5c43, #647d55 calc(var(--level) * 25%));
+		stroke: rgb(12 32 30 / 0.35);
+		stroke-width: 1;
+	}
+
+	.lake {
+		fill: #0f3440;
+		stroke: #6fa3a0;
+		stroke-width: 1.5;
+	}
+
+	.start {
+		fill: none;
+		stroke: var(--snow);
+		stroke-width: 2.5;
+	}
+</style>

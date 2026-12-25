@@ -1,0 +1,270 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import river from '../assets/photos/nat-1.jpg';
+import road from '../assets/photos/nat-2.jpg';
+import ridge from '../assets/photos/nat-3.jpg';
+import Footer from '../components/Footer.astro';
+import TrailNav from '../components/TrailNav.astro';
+import { tours, type Tour } from '../data/tours';
+import { tourLink } from '../data/itineraries';
+import Journey from '../layouts/Journey.astro';
+import { inOrder } from '../lib/pictures';
+
+const stills = inOrder(import.meta.glob<{ default: ImageMetadata }>('../assets/stills/*.jpg', { eager: true }));
+
+const stops = [
+	{ id: 'start', label: 'Start' },
+	{ id: 'about', label: 'About Natours' },
+	{ id: 'benefits', label: 'What you get' },
+	...tours.map((tour) => ({ id: tour.slug, label: tour.name })),
+];
+
+const benefits = [
+	{ title: 'Explore the world', text: 'Coast, forest and high snow. Three landscapes that have nothing in common except how quiet they are.' },
+	{ title: 'Meet nature', text: 'We go on foot or under sail, so the wildlife usually spots us first and stays anyway.' },
+	{ title: 'Find your way', text: 'Every group has local guides. Ask them to teach you the map and you can lead the last stretch.' },
+	{ title: 'Live a healthy life', text: 'Long days outside, proper food and early nights. You will sleep better than you have in years.' },
+];
+
+const photos = [
+	{ image: river, alt: 'A still river below tall granite cliffs and pine trees', depth: 0.25 },
+	{ image: road, alt: 'A cyclist on a winding road through open hills at dusk', depth: 0.6 },
+	{ image: ridge, alt: 'A hiker on a narrow green ridge at sunset', depth: 1 },
+];
+
+const factsOf = (tour: Tour) => [
+	['Length', `${tour.days} days`],
+	['Group', `Up to ${tour.maxPeople} people`],
+	['Guides', String(tour.guides)],
+	['You sleep in', tour.lodging],
+	['Difficulty', tour.difficulty],
+];
+---
+
+<Journey
+	route="home"
+	home
+	stills={stills}
+	title="Natours | Exciting tours for adventurous people"
+	description="Travel from misty mountains to a sunset sea in a scroll-driven 3D journey. Natours is a fictional tour company and a portfolio project."
+>
+	<TrailNav stops={stops} />
+
+	<main>
+		<section class="hero" id="start" data-scene>
+			<h1>
+				<span class="word" data-word>Outdoors</span>
+				<span class="line">is where life happens</span>
+			</h1>
+			<a class="button" href="#tours">Discover our tours</a>
+		</section>
+
+		<section class="scene about" id="about" data-scene data-rehearse>
+			<div class="copy">
+				<h2>Exciting tours for adventurous people</h2>
+				<p>
+					Natours takes small groups into big landscapes. We plan the route, carry the heavy things and know where the
+					river is safe to cross. You bring boots and a bit of curiosity.
+				</p>
+				<p>
+					There is no schedule to chase. If the light is good on the ridge, we stop and look at it.
+				</p>
+			</div>
+			<div class="photos" data-photos>
+				{
+					photos.map(({ image, alt, depth }) => (
+						<div class="photo" data-depth={depth}>
+							<Picture src={image} alt={alt} formats={['avif', 'webp']} widths={[320, 560, 1000]} sizes="(width < 60rem) 60vw, 26vw" />
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="scene benefits" id="benefits" data-scene>
+			<div class="copy">
+				<h2>What a week outside does</h2>
+				<dl>
+					{
+						benefits.map(({ title, text }) => (
+							<div>
+								<dt>{title}</dt>
+								<dd>{text}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+		</section>
+
+		<div id="tours">
+			{
+				tours.map((tour) => (
+					<section class:list={['scene', 'tour', tour.slug]} id={tour.slug} data-scene>
+						<div class="copy">
+							<h2>{tour.name}</h2>
+							<p>{tour.summary}</p>
+							<dl class="facts">
+								{factsOf(tour).map(([name, value]) => (
+									<div>
+										<dt>{name}</dt>
+										<dd>{value}</dd>
+									</div>
+								))}
+							</dl>
+							<p class="price"><strong>${tour.priceUsd}</strong> per person</p>
+							<a class="button" href={tourLink(tour.slug)}>Explore this tour</a>
+						</div>
+					</section>
+				))
+			}
+		</div>
+	</main>
+
+	<Footer back={{ href: '#start', label: 'Back to the valley' }}>See you out there</Footer>
+</Journey>
+
+<style lang="scss">
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		min-height: 100svh;
+		box-sizing: border-box;
+		padding: 0 var(--gutter) clamp(2.5rem, 9vh, 6rem);
+	}
+
+	h1 {
+		display: contents;
+	}
+
+	.word {
+		position: relative;
+		z-index: 3;
+		align-self: center;
+		// Sized and placed by screen height, like the gap between the peaks behind it.
+		margin-top: 11vh;
+		font-size: min(17.5vw, 22vh);
+		translate: 6vh;
+		font-weight: 800;
+		line-height: 0.9;
+		letter-spacing: -0.045em;
+	}
+
+	.line {
+		position: relative;
+		z-index: 3;
+		margin-top: auto;
+		font-size: clamp(2rem, 5vw, 4.25rem);
+		font-weight: 600;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		text-shadow: 0 0 1.5rem rgb(15 58 64 / 0.6);
+	}
+
+	.hero .button {
+		position: relative;
+		z-index: 3;
+		margin-top: 1.75rem;
+	}
+
+	.photos {
+		position: relative;
+		flex: 1;
+		align-self: stretch;
+		min-height: 30rem;
+	}
+
+	.photo {
+		position: absolute;
+		width: 46%;
+		overflow: hidden;
+		border-radius: 0.5rem 3rem 0.5rem 3rem;
+		box-shadow: 0 2rem 4rem -1rem rgb(6 34 40 / 0.7);
+
+		&:nth-child(1) {
+			left: 12%;
+			top: 4%;
+		}
+
+		&:nth-child(2) {
+			right: 4%;
+			top: 30%;
+			width: 40%;
+		}
+
+		&:nth-child(3) {
+			left: 20%;
+			top: 60%;
+			width: 50%;
+		}
+	}
+
+	.benefits {
+		--shade-end: 74%;
+
+		.copy {
+			width: min(100%, 44rem);
+		}
+
+		dl {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+			gap: 2rem 3rem;
+		}
+
+		dt {
+			margin-bottom: 0.35rem;
+			font-size: 1.3em;
+			font-weight: 700;
+			line-height: 1.2;
+		}
+	}
+
+	.tour {
+		margin-top: 100svh;
+
+		.button {
+			margin-top: 1.75rem;
+		}
+	}
+
+	.snow-adventurer {
+		margin-bottom: 15svh;
+	}
+
+	@media (width < 60rem) {
+		.word {
+			margin-top: 17vh;
+			translate: none;
+		}
+
+		.about {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 2.5rem;
+		}
+
+		.photos {
+			flex: none;
+			height: 118vw;
+			min-height: 0;
+		}
+
+		.photo:nth-child(1) {
+			left: 0;
+			width: 60%;
+		}
+
+		.photo:nth-child(2) {
+			right: 6%;
+			width: 52%;
+		}
+
+		.photo:nth-child(3) {
+			left: 4%;
+			width: 64%;
+		}
+	}
+</style>

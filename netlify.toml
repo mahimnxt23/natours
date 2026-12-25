@@ -1,0 +1,24 @@
+[build]
+	command = "npm run build"
+	publish = "dist"
+
+[build.environment]
+	NODE_VERSION = "26"
+
+# File names in here change with their contents, so browsers may keep them.
+[[headers]]
+	for = "/_astro/*"
+	[headers.values]
+		Cache-Control = "public, max-age=31536000, immutable"
+
+# The 3D files keep their names, so browsers ask again after an hour.
+[[headers]]
+	for = "/worlds/*"
+	[headers.values]
+		Cache-Control = "public, max-age=3600"
+
+[[headers]]
+	for = "/*"
+	[headers.values]
+		X-Content-Type-Options = "nosniff"
+		Referrer-Policy = "strict-origin-when-cross-origin"

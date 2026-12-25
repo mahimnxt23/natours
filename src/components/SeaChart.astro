@@ -1,0 +1,92 @@
+---
+// The route of The Sea Explorer on a sea chart.
+import RouteChart from './RouteChart.astro';
+
+const coast =
+	'M-9-9H489V92C442 108 430 68 395 80C360 93 372 140 340 150C318 158 300 128 272 132C240 136 236 180 205 180C172 180 180 120 140 118C112 116 108 152 80 160C52 168 40 140-9 152Z';
+const rocks = 'M318 240c4-12 18-14 24-6s-2 18-12 18-15-5-12-12ZM350 222c5-7 15-5 16 2s-6 11-12 9-7-7-4-11ZM338 264c5-5 13-2 12 4s-9 7-12 4-2-6 0-8Z';
+
+/** One line per day. The second is walked, the others are sailed. */
+const legs = [
+	{ line: 'M140 122C134 200 168 262 226 250C276 239 258 182 272 138' },
+	{ line: 'M272 138C292 162 280 208 314 236', onFoot: true },
+	{ line: 'M272 138C268 176 244 206 205 202C160 197 150 164 140 122' },
+];
+
+const stops = [
+	{ id: 'day-1', mark: 1, place: 'Lantern Bay', x: 272, y: 134, side: 'above' as const, aside: '1.6rem' },
+	{ id: 'day-2', mark: 2, place: 'Gull Stacks', x: 318, y: 238, side: 'below' as const, drop: '3.6rem' },
+	{ id: 'day-3', mark: 3, place: 'Merrow Harbour', x: 140, y: 119, side: 'above' as const, aside: '-1.6rem' },
+];
+
+const depths = [[36, 214, 9], [92, 262, 24], [60, 322, 41], [176, 316, 38], [226, 300, 27], [388, 170, 6], [424, 226, 15], [408, 300, 33], [352, 336, 36], [236, 218, 11]];
+---
+
+<div class="sheet">
+	<RouteChart legs={legs} stops={stops}>
+		<g class="shallows">
+			<path class="far" d={coast + rocks}></path>
+			<path class="near" d={coast + rocks}></path>
+			<path class="edge" d={coast + rocks}></path>
+		</g>
+		<path class="land" d={coast + rocks}></path>
+		<g class="depths">{depths.map(([x, y, metres]) => <text x={x} y={y}>{metres}</text>)}</g>
+		<g class="rose" transform="translate(436 60)">
+			<circle r="20"></circle>
+			<path d="M0-30 5-5 30 0 5 5 0 30-5 5-30 0-5-5Z"></path>
+		</g>
+	</RouteChart>
+</div>
+
+<style lang="scss">
+	.sheet {
+		display: contents;
+		--ground: #2c2140;
+		// Names above the harbours stand on land.
+		--name-above: #3a2418;
+	}
+
+	// Depth lines: the coast again, wider and wider.
+	.shallows path {
+		fill: none;
+		stroke-linejoin: round;
+	}
+
+	.far {
+		stroke: #3b2d52;
+		stroke-width: 150;
+	}
+
+	.near {
+		stroke: #4e3c66;
+		stroke-width: 84;
+	}
+
+	.edge {
+		stroke: #6b5480;
+		stroke-width: 32;
+	}
+
+	.land {
+		fill: #e2b98a;
+	}
+
+	.depths {
+		fill: rgb(253 250 240 / 0.45);
+		font-size: 12px;
+		font-weight: 500;
+		text-anchor: middle;
+	}
+
+	.rose {
+		circle {
+			fill: none;
+			stroke: #8a5c3c;
+			stroke-width: 1.5;
+		}
+
+		path {
+			fill: #8a5c3c;
+		}
+	}
+</style>

@@ -1,0 +1,123 @@
+---
+// The last view of a page: large words in the sky (the slot), links on the darkening ground.
+import { tours } from '../data/tours';
+import { tourLink } from '../data/itineraries';
+
+interface Props {
+	/** Where the last link in the list goes, and what it says. */
+	back: { href: string; label: string };
+	/** Colour of the dusk at the bottom, as red green blue. */
+	dusk?: string;
+	/** How much of it lies over the sky, 0 to 1. Pale skies need some behind the words. */
+	haze?: number;
+}
+
+const { back, dusk = '16 34 58', haze = 0 } = Astro.props;
+---
+
+<footer style={`--dusk: ${dusk}; --haze: ${haze}`}>
+	<div class="farewell"><slot /></div>
+	<div class="closing">
+		<div class="maker">
+			<p>Natours is a fictional company, built as a portfolio project by <span class="name">Mahi-Bi Alam</span>.</p>
+			<a class="button" href="https://github.com/mahimnxt23/natours">See the code on GitHub</a>
+		</div>
+		<nav aria-label="Tours">
+			<ul>
+				{tours.map((tour) => <li><a href={tourLink(tour.slug)}>{tour.name}</a></li>)}
+				<li><a href={back.href}>{back.label}</a></li>
+			</ul>
+		</nav>
+		<p class="sources">
+			The mountains are real: elevation from Mapzen Terrain Tiles, aerial pictures from the U.S. Geological Survey.
+			Skies, ship, cliffs and trees come from <a href="https://polyhaven.com">Poly Haven</a>.
+		</p>
+	</div>
+</footer>
+
+<style lang="scss">
+	// The last view: open sky for the words, and dusk settling on the snow for the small print.
+	footer {
+		position: relative;
+		z-index: 3;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 40svh;
+		min-height: 100svh;
+		box-sizing: border-box;
+		padding: 13svh var(--gutter) clamp(2rem, 6svh, 4rem);
+		background: linear-gradient(rgb(var(--dusk) / var(--haze)), transparent 45% 52%, rgb(var(--dusk) / 0.7) 78%, rgb(var(--dusk) / 0.94));
+	}
+
+	.farewell {
+		align-self: center;
+		font-size: min(11.2vw, 24svh);
+		font-weight: 800;
+		line-height: 0.9;
+		letter-spacing: -0.045em;
+		text-align: center;
+	}
+
+	.closing {
+		display: grid;
+		grid-template-columns: minmax(0, 24rem) auto minmax(0, 25rem);
+		justify-content: space-between;
+		align-items: end;
+		gap: 3rem;
+
+		ul {
+			display: grid;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		li a {
+			display: block;
+			padding: 0.3rem 0;
+			font-size: 1.3em;
+			font-weight: 700;
+			text-decoration: none;
+		}
+
+		a:not(.button) {
+			color: inherit;
+			text-underline-offset: 0.25em;
+			transition: color 0.2s;
+
+			&:hover {
+				color: var(--sun);
+			}
+		}
+	}
+
+	.name {
+		white-space: nowrap;
+	}
+
+	.maker .button {
+		margin-top: 1.5rem;
+	}
+
+	.sources {
+		font-size: 0.9375rem;
+	}
+
+	@media (width < 60rem) {
+		footer {
+			gap: 22svh;
+			background: linear-gradient(rgb(var(--dusk) / var(--haze)), transparent 22%, rgb(var(--dusk) / 0.8) 46%, rgb(var(--dusk) / 0.95));
+		}
+
+		.farewell {
+			font-size: min(21vw, 24svh);
+			line-height: 1.02;
+		}
+
+		.closing {
+			grid-template-columns: minmax(0, 32rem);
+			gap: 2.25rem;
+		}
+	}
+</style>

@@ -1,0 +1,42 @@
+---
+import { Font } from 'astro:assets';
+import Preloader from '../components/Preloader.astro';
+import '../styles/global.scss';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#14535c" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<Font cssVariable="--font-park" preload />
+		<title>{title}</title>
+		<script is:inline>
+			// Decided before the first paint, so the page never flashes the wrong version.
+			try {
+				const saved = localStorage.getItem('natours-motion');
+				const wanted = saved ? saved === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (wanted) {
+					document.documentElement.dataset.motion = 'on';
+					document.documentElement.dataset.loading = 'on';
+					// If the page's own script never starts, the cover must not stay.
+					window.uncover = setTimeout(() => delete document.documentElement.dataset.loading, 12000);
+				}
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<Preloader />
+		<slot />
+	</body>
+</html>

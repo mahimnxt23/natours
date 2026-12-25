@@ -1,0 +1,114 @@
+:root {
+	--fjord: #0f3a40;
+	--snow: #fdfaf0;
+	--meadow: #55c57a;
+	--sun: #ffb900;
+	--ember: #ff7730;
+	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--gutter: clamp(1.25rem, 6vw, 6rem);
+
+	// Repainted by the 3D world as the journey moves.
+	--sky-top: #14535c;
+	--sky-middle: #4f9a96;
+	--horizon: #ffe3ab;
+
+	--scrollbar-thumb: #8fd0b4;
+	--scrollbar-track: #0f3a40;
+
+	font-family: var(--font-park);
+	font-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
+	line-height: 1.55;
+	color: var(--snow);
+	background: var(--fjord);
+	accent-color: var(--meadow);
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+	-webkit-tap-highlight-color: transparent;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+// Pages fade into each other. Browsers without this simply switch.
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+::view-transition-group(root) {
+	animation-duration: 0.5s;
+}
+
+[data-loading='on'] {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar {
+		width: 0.75rem;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: var(--scrollbar-thumb);
+	}
+
+	::-webkit-scrollbar-track {
+		background: var(--scrollbar-track);
+	}
+}
+
+::selection {
+	background: var(--sun);
+	color: var(--fjord);
+}
+
+:focus-visible {
+	outline: 3px solid var(--sun);
+	outline-offset: 4px;
+	border-radius: 0.4rem;
+}
+
+body {
+	margin: 0;
+	overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 3.5rem;
+	padding: 0 1.75rem;
+	border-radius: 0.5rem 1.75rem 0.5rem 1.75rem;
+	background: var(--sun);
+	color: var(--fjord);
+	font-weight: 700;
+	text-decoration: none;
+	transition: border-radius 0.4s var(--ease), background-color 0.2s;
+
+	&:hover {
+		border-radius: 1.75rem 0.5rem 1.75rem 0.5rem;
+		background: #ffcb3d;
+	}
+
+	&:active {
+		background: var(--ember);
+	}
+}

@@ -1,0 +1,106 @@
+// Text sections in front of the 3D world, on every page.
+:root {
+	--shade: rgb(11 44 50 / 0.92);
+}
+
+.scene {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	min-height: 100svh;
+	margin-top: 55svh;
+	padding: 6rem var(--gutter);
+	box-sizing: border-box;
+
+	// Shade behind the text only, so it stays readable over any light.
+	&::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: -15% 0;
+		background: linear-gradient(to right, var(--shade), color-mix(in srgb, var(--shade) 82%, transparent) 32%, transparent var(--shade-end, 64%));
+		mask: linear-gradient(transparent, #000 22% 78%, transparent);
+	}
+}
+
+.copy {
+	width: min(100%, 31rem);
+
+	> p {
+		margin-top: 1.4rem;
+	}
+}
+
+.scene {
+	h2 {
+		font-size: clamp(2.4rem, 5.2vw, 4.5rem);
+		font-weight: 750;
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+
+	dl {
+		margin: 2.25rem 0 0;
+	}
+
+	dd {
+		margin: 0;
+	}
+}
+
+// Names on the left, values on the right.
+.facts > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.6rem 0;
+	border-bottom: 1px solid rgb(253 250 240 / 0.25);
+
+	dd {
+		font-weight: 700;
+		text-align: right;
+	}
+}
+
+.price {
+	strong {
+		margin-right: 0.35rem;
+		color: var(--sun);
+		font-size: 3.25rem;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+}
+
+.sea-explorer {
+	--shade: rgb(34 22 38 / 0.9);
+}
+
+.forest-hiker {
+	--shade: rgb(12 32 30 / 0.92);
+}
+
+.snow-adventurer {
+	--shade: rgb(20 40 66 / 0.92);
+}
+
+@media (width < 60rem) {
+	.scene::before {
+		inset: -8% 0;
+		background: var(--shade);
+		mask: linear-gradient(transparent, rgb(0 0 0 / 0.88) 14% 86%, transparent);
+	}
+
+	// The scene stays visible above the text.
+	.tour {
+		min-height: 155svh;
+		align-items: flex-end;
+		padding-bottom: 4rem;
+
+		&::before {
+			top: 42%;
+		}
+	}
+}
