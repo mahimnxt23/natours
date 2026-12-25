@@ -80,9 +80,13 @@ function startMotion(): () => void {
 		// Pictures for this visit only. The saved choice stays as it is.
 		setMotion(false);
 	};
-	startLoading(giveUp);
+	startLoading(() => {
+		giveUp();
+		motionSwitch.focus({ preventScroll: true });
+	});
 
 	const lenis = new Lenis({ autoRaf: false, anchors: true });
+	lenis.stop();
 	const tick = (time: number) => lenis.raf(time * 1000);
 	lenis.on('scroll', ScrollTrigger.update);
 	gsap.ticker.add(tick);
@@ -129,7 +133,7 @@ function startMotion(): () => void {
 			onReady: () => {
 				root.dataset.worldState = 'on';
 				endRehearsal();
-				finishLoading();
+				finishLoading().then(() => stopped || lenis.start());
 			},
 			onFail: giveUp,
 		});
