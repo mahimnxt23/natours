@@ -1,0 +1,53 @@
+---
+// The route of The Snow Adventurer on a map of the mountain in the 3D world. Drawn by tools/assets/contours.mjs.
+import map from '../data/ridge-map.json';
+import RouteChart from './RouteChart.astro';
+
+const legs = [
+	{ line: 'M446 206C410 222 360 176 305 186', onFoot: true },
+	{ line: 'M305 186C270 184 232 150 186 118', onFoot: true },
+	{ line: 'M186 118C176 146 154 154 128 160', onFoot: true },
+	{ line: 'M128 160C104 150 92 124 70 103', onFoot: true },
+	{ line: 'M128 160C142 196 148 238 180 250C226 264 268 286 326 300', onFoot: true },
+];
+
+const stops = [
+	{ id: 'day-1', mark: 1, place: 'Lee Camp', x: 305, y: 186, side: 'below' as const },
+	{ id: 'day-2', mark: 2, place: 'Blue Basin', x: 186, y: 118, side: 'above' as const, aside: '1rem' },
+	{ id: 'day-3', mark: 3, place: 'High Camp', x: 128, y: 160, side: 'below' as const, aside: '-2.6rem' },
+	{ id: 'day-4', mark: 4, place: 'The Sleeper', x: 70, y: 103, side: 'above' as const },
+	{ id: 'day-5', mark: 5, place: 'South Gate', x: 326, y: 300, side: 'below' as const },
+];
+---
+
+<div class="sheet">
+	<RouteChart legs={legs} stops={stops}>
+		{map.heights.map((line, i) => <path class="height" style={`--level: ${i}`} d={line} />)}
+		<circle class="start" cx="446" cy="206" r="5" />
+	</RouteChart>
+</div>
+
+<style lang="scss">
+	.sheet {
+		display: contents;
+		--ground: #a9c0d6;
+		--ink: #14283f;
+		--mark: #14283f;
+		--plan: rgb(20 40 63 / 0.55);
+		// Red, like the marked routes on a winter map.
+		--route: #c8371f;
+	}
+
+	// The higher, the whiter.
+	.height {
+		fill: color-mix(in oklab, #a9c0d6, #fdfaf0 calc((var(--level) + 1) * 14%));
+		stroke: rgb(70 110 150 / 0.4);
+		stroke-width: 1;
+	}
+
+	.start {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 2.5;
+	}
+</style>

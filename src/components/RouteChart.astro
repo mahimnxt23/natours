@@ -52,7 +52,7 @@ const { legs, stops } = Astro.props;
 		border-radius: 0.5rem 3rem 0.5rem 3rem;
 		background: var(--ground);
 		box-shadow: 0 2rem 4rem -1rem rgb(20 10 30 / 0.7);
-		color: var(--snow);
+		color: var(--ink, var(--snow));
 	}
 
 	svg {
@@ -70,7 +70,7 @@ const { legs, stops } = Astro.props;
 	}
 
 	.plan {
-		stroke: rgb(253 250 240 / 0.55);
+		stroke: var(--plan, rgb(253 250 240 / 0.55));
 		stroke-width: 2.5;
 		stroke-dasharray: 7 8;
 
@@ -81,7 +81,7 @@ const { legs, stops } = Astro.props;
 	}
 
 	.done {
-		stroke: var(--sun);
+		stroke: var(--route, var(--sun));
 		stroke-dasharray: 1 1.1;
 		stroke-dashoffset: calc(1.02 - 1.02 * clamp(0, var(--journey) - var(--leg), 1));
 	}
@@ -116,7 +116,8 @@ const { legs, stops } = Astro.props;
 		height: 1.6rem;
 		border: 2px solid var(--snow);
 		border-radius: 50%;
-		background: var(--ground);
+		background: var(--mark, var(--ground));
+		color: var(--snow);
 		font-size: 0.875rem;
 		line-height: 1;
 		transition: scale 0.3s var(--ease), background-color 0.3s, color 0.3s;
@@ -125,7 +126,7 @@ const { legs, stops } = Astro.props;
 	a:hover b,
 	a[aria-current] b {
 		background: var(--sun);
-		color: var(--ground);
+		color: var(--mark, var(--ground));
 	}
 
 	a[aria-current] b {
