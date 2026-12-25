@@ -20,7 +20,7 @@ export interface Itinerary {
 }
 
 /** Every place on these routes is invented. */
-export const itineraries = {
+export const itineraries: Record<TourSlug, Itinerary> = {
 	'sea-explorer': {
 		promise: 'Three days under sail, and one long walk on the bottom of the sea.',
 		days: [
@@ -85,7 +85,44 @@ export const itineraries = {
 		included: ['Six nights in a tent, with a proper mattress', 'Breakfast and dinner in camp', 'Six guides, who also carry the tents', 'Canoes and life jackets on day four'],
 		bring: ['Boots you have already walked in', 'A sleeping bag and a rain jacket', 'Your own lunch on the first day'],
 	},
-} satisfies Partial<Record<TourSlug, Itinerary>>;
+	'snow-adventurer': {
+		promise: 'Five days in the snow, and one very early morning.',
+		days: [
+			{
+				title: 'Into the white',
+				stretch: 'Frost Gate to Lee Camp',
+				text: 'The road ends and the snow begins. We put on snowshoes, share out the food and walk up slowly, because slow is the whole trick up here. You help to dig the tents in before it gets dark. It is warmer than it sounds.',
+				facts: [['On foot', '7 km'], ['Uphill', '560 m'], ['Camp', 'Behind a wall of snow']],
+			},
+			{
+				title: 'Learning the rope',
+				stretch: 'Lee Camp to Blue Basin',
+				text: 'The morning is for practice: how to walk on a rope, how to stop a slide, how to tie a knot with gloves on. In the afternoon we use all of it on the way up to a wide, quiet basin that keeps its light until late.',
+				facts: [['On foot', '5 km'], ['Uphill', '400 m'], ['Camp', 'In the middle of the basin']],
+			},
+			{
+				title: 'A short day, on purpose',
+				stretch: 'Blue Basin to High Camp',
+				text: 'Only a few hours of walking, then rest. You drink more tea than you thought possible and look at tomorrow through the tent door. Dinner is at five. By seven everyone is asleep, or pretending to be.',
+				facts: [['On foot', '3 km'], ['Uphill', '290 m'], ['Camp', 'On the shoulder, out of the wind']],
+			},
+			{
+				title: 'The summit',
+				stretch: 'High Camp to the top of The Sleeper, and back',
+				text: 'We leave at three with headlamps on. The sun comes up while you are on the ridge, and the last steps are easier than the ones before. If the weather says no, we turn around, and nobody argues with the guides.',
+				facts: [['On foot', '6 km'], ['Uphill', '740 m'], ['Top', '4,190 m above the sea']],
+			},
+			{
+				title: 'Down the sunny side',
+				stretch: 'High Camp to South Gate',
+				text: 'Down goes three times as fast as up. The snow gets soft, the jackets come off and somebody starts to sing. There is a hot shower at the end of the road, and a table that is booked for all of us.',
+				facts: [['On foot', '11 km'], ['Uphill', 'Almost none'], ['Home by', 'Six in the evening']],
+			},
+		],
+		included: ['Four nights in a winter tent', 'All meals, and endless tea', 'Three mountain guides', 'Snowshoes, ropes, ice axe and helmet'],
+		bring: ['Warm boots that take crampons', 'A winter sleeping bag', 'Two pairs of gloves, because one gets wet'],
+	},
+};
 
 export interface DatedDay extends Day {
 	id: string;
@@ -103,9 +140,4 @@ export function dated(days: readonly Day[]): DatedDay[] {
 	});
 }
 
-export type ItinerarySlug = keyof typeof itineraries;
-
-export const hasPage = (slug: TourSlug): slug is ItinerarySlug => slug in itineraries;
-
-/** The page of a tour, or its section on the start page while it has none. */
-export const tourLink = (slug: TourSlug): string => (hasPage(slug) ? `/tours/${slug}` : `/#${slug}`);
+export const tourLink = (slug: TourSlug): string => `/tours/${slug}`;

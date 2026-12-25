@@ -7,7 +7,7 @@ import ridge from '../assets/photos/nat-3.jpg';
 import Footer from '../components/Footer.astro';
 import TrailNav from '../components/TrailNav.astro';
 import { tours, type Tour } from '../data/tours';
-import { hasPage, tourLink } from '../data/itineraries';
+import { tourLink } from '../data/itineraries';
 import Journey from '../layouts/Journey.astro';
 import { inOrder } from '../lib/pictures';
 
@@ -114,7 +114,7 @@ const factsOf = (tour: Tour) => [
 								))}
 							</dl>
 							<p class="price"><strong>${tour.priceUsd}</strong> per person</p>
-							{hasPage(tour.slug) && <a class="button" href={tourLink(tour.slug)}>Explore this tour</a>}
+							<a class="button" href={tourLink(tour.slug)}>Explore this tour</a>
 						</div>
 					</section>
 				))
