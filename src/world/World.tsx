@@ -6,7 +6,7 @@ import { loadPicture } from './assets';
 import type { WorldEvents } from './mount';
 import { preloadWorld } from './preload';
 import { settings } from './settings';
-import { createView, shots, viewAt, type StageName, type View } from './shots';
+import { createView, lookUp, shots, viewAt, type StageName, type View } from './shots';
 import { ForestPhoto } from './stages/ForestPhoto';
 import { Ridge } from './stages/Ridge';
 import { Sea } from './stages/Sea';
@@ -54,6 +54,7 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 			y: 0,
 			slow: 0,
 			veil: 0,
+			ending: 0,
 			stage: '' as StageName | '',
 			position: new Vector3(),
 			target: new Vector3(),
@@ -146,6 +147,8 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 		m.x = MathUtils.damp(m.x, input.pointerX, 2, delta);
 		m.y = MathUtils.damp(m.y, input.pointerY, 2, delta);
 		viewAt(m.journey, view, tall);
+		m.ending = MathUtils.damp(m.ending, input.ending, 4.5, delta);
+		lookUp(view, m.ending);
 
 		// The next stage appears only once the mist is thick, however fast somebody scrolls.
 		const waiting = view.stage !== m.stage || !loaded.has(view.stage);

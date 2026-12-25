@@ -74,3 +74,11 @@ export function viewAt(journey: number, view: View, tall = false): View {
 	view.target.addScaledVector(forward, Math.max(0, view.along) * approach[shot.stage]);
 	return view;
 }
+
+/** At the end of the page the camera rises and looks up, which leaves open sky for the last words. */
+export function lookUp(view: View, ending: number): void {
+	if (view.stage !== 'ridge') return;
+	const amount = MathUtils.smoothstep(ending, 0, 1);
+	view.position.y += amount * 10;
+	view.target.y += amount * 40;
+}

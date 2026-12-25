@@ -17,17 +17,22 @@ const stills = [...document.querySelectorAll<HTMLElement>('[data-still]')];
 const trail = stops[0].closest('ol')!;
 const motionSwitch = document.querySelector<HTMLButtonElement>('[data-motion-switch]')!;
 
+const footer = document.querySelector<HTMLElement>('footer')!;
+
 let centres: number[] = [];
+let footerTop = 0;
 
 function measure() {
 	centres = scenes.map((scene) => {
 		const box = scene.getBoundingClientRect();
 		return box.top + scrollY + box.height / 2;
 	});
+	footerTop = footer.getBoundingClientRect().top + scrollY;
 	follow();
 }
 
 function follow() {
+	input.ending = Math.min(1, Math.max(0, (scrollY + innerHeight - footerTop) / innerHeight));
 	input.journey = journeyPosition(scrollY + innerHeight / 2, centres);
 	trail.style.setProperty('--walked', (input.journey / (scenes.length - 1)).toFixed(3));
 	const current = Math.round(input.journey);

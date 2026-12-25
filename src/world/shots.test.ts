@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { expect, test } from 'vitest';
-import { createView, shots, viewAt } from './shots';
+import { createView, lookUp, shots, viewAt } from './shots';
 
 test('reaches the planned shot in the middle of every section', () => {
 	shots.forEach((shot, index) => {
@@ -23,4 +23,18 @@ test('changes stage only while the mist hides it', () => {
 test('stays on the journey when asked for a place outside it', () => {
 	expect(viewAt(-3, createView()).stage).toBe('valley');
 	expect(viewAt(99, createView()).stage).toBe(shots.at(-1)!.stage);
+});
+
+test('looks up at the end of the page, only in the last stage', () => {
+	const last = viewAt(shots.length - 1, createView());
+	const before = last.target.y;
+	lookUp(last, 0);
+	expect(last.target.y).toBe(before);
+	lookUp(last, 1);
+	expect(last.target.y).toBeGreaterThan(before);
+
+	const first = viewAt(0, createView());
+	const height = first.position.y;
+	lookUp(first, 1);
+	expect(first.position.y).toBe(height);
 });
