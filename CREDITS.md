@@ -1,6 +1,6 @@
 # Credits
 
-Everything here is free to use. The code is in this repository; the pictures, models and maps come from others.
+The MIT licence in this repository covers the code only. The pictures, models, maps, logos and typeface come from others and keep their own terms.
 
 | What | Where it is used | Source and licence |
 |---|---|---|
@@ -9,7 +9,7 @@ Everything here is free to use. The code is in this repository; the pictures, mo
 | Skies: Kloppenheim 06, Belfast Sunset, Table Mountain 2 (pure sky versions) | All scenes | [Poly Haven](https://polyhaven.com), CC0 |
 | Models: Ship Pinnace, Coastal Cliff 02, Coast Rocks 05, Fir Tree 01 | Sea and valley scenes | [Poly Haven](https://polyhaven.com), CC0 |
 | Texture: Rock Face 03 | Cliffs | [Poly Haven](https://polyhaven.com), CC0 |
-| Photos nat-1 to nat-9 | About section, forest scene | Part of the original Natours course project this site started from |
+| Photos nat-1 to nat-9 and the Natours logos | About section, forest scene, tour pages | Part of the original Natours course project this site started from. Their authors and licences are not recorded here, so please do not reuse them |
 | Depth map of the forest photo | Forest scene | Made with [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small), Apache 2.0 |
 | National Park typeface | All text | SIL Open Font Licence |
 
