@@ -7,14 +7,13 @@ import { loadPicture } from './assets';
 import type { WorldEvents } from './mount';
 import { preloadWorld } from './preload';
 import { settings } from './settings';
-import { createView, lookUp, shots, viewAt, type StageName, type View } from './shots';
+import { createCourse, createView, lookUp, viewAt, type Course, type RouteName, type StageName, type View } from './shots';
 import { ForestPhoto } from './stages/ForestPhoto';
 import { Ridge } from './stages/Ridge';
 import { Sea } from './stages/Sea';
 import { Valley } from './stages/Valley';
 import { input } from './state';
 
-const names: StageName[] = ['valley', 'sea', 'forest', 'ridge'];
 const mist: Record<StageName, string> = { valley: '#c9d3d6', sea: '#c4a89b', forest: '#d3dde1', ridge: '#dfe9f2' };
 const reflections: Partial<Record<StageName, string>> = { valley: 'sky-valley.webp', sea: 'sky-sea.webp', ridge: 'sky-snow.webp' };
 
@@ -31,6 +30,7 @@ const FEWEST_PIXELS = 420_000;
 const HOPELESS = 1 / 7;
 
 interface DirectorProps {
+	course: Course;
 	view: View;
 	veil: HTMLElement;
 	loaded: Loaded;
@@ -73,7 +73,8 @@ async function translate(gl: WebGLRenderer, camera: Camera, loaded: Loaded, skie
 }
 
 /** Prepares every stage, then moves the camera, switches stages and draws the mist between them. */
-function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorProps) {
+function Director({ course, view, veil, loaded, pixels, pixelRatio, events }: DirectorProps) {
+	const names = course.stages;
 	const scene = useThree((state) => state.scene);
 	const size = useThree((state) => state.size);
 	const setDpr = useThree((state) => state.setDpr);
@@ -156,7 +157,7 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 
 		if (m.phase === 'closed') return;
 		if (m.phase !== 'open') {
-			const start = viewAt(input.journey, view, tall).stage;
+			const start = viewAt(course, input.journey, view, tall).stage;
 			if (m.phase === 'load') {
 				const late = performance.now() - m.since > PATIENCE;
 				if (loaded.size < names.length && !(late && loaded.has(start))) return;
@@ -172,7 +173,7 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 					show(m.queue[0]);
 					cull(m.queue[0], false);
 				}
-				viewAt(shots.findIndex((shot) => shot.stage === m.queue[0]), view, tall);
+				viewAt(course, course.shots.findIndex((shot) => shot.stage === m.queue[0]), view, tall);
 				if (++m.frames > WARM_FRAMES) {
 					cull(m.queue[0], true);
 					m.queue.shift();
@@ -182,7 +183,7 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 				}
 			} else {
 				// The first frames still carry work from before, so they do not count.
-				viewAt(input.journey, view, tall);
+				viewAt(course, input.journey, view, tall);
 				if (++m.frames > 8) m.spent += frameTime;
 				if (m.frames < 8 + MEASURED_FRAMES) {
 					// Keep measuring.
@@ -218,9 +219,9 @@ function Director({ view, veil, loaded, pixels, pixelRatio, events }: DirectorPr
 		m.journey = MathUtils.damp(m.journey, input.journey, 4.5, delta);
 		m.x = MathUtils.damp(m.x, input.pointerX, 2, delta);
 		m.y = MathUtils.damp(m.y, input.pointerY, 2, delta);
-		viewAt(m.journey, view, tall);
+		viewAt(course, m.journey, view, tall);
 		m.ending = MathUtils.damp(m.ending, input.ending, 4.5, delta);
-		lookUp(view, m.ending);
+		lookUp(course, view, m.ending);
 
 		// The next stage appears only once the mist is thick, however fast somebody scrolls.
 		const waiting = view.stage !== m.stage || !loaded.has(view.stage);
@@ -269,16 +270,18 @@ function Stage({ name, loaded, children }: { name: StageName; loaded: Loaded; ch
 }
 
 export interface WorldProps {
+	route: RouteName;
 	quality: Quality;
 	veil: HTMLElement;
 	events: WorldEvents;
 }
 
-export function World({ quality, veil, events }: WorldProps) {
+export function World({ route, quality, veil, events }: WorldProps) {
 	const options = settings[quality];
+	const course = useMemo(() => createCourse(route), [route]);
 	const view = useMemo(createView, []);
 	const [loaded] = useState<Loaded>(() => new Map());
-	useState(() => preloadWorld(options, (part) => events.onProgress(part * 0.85)));
+	useState(() => preloadWorld(options, course.stages, (part) => events.onProgress(part * 0.85)));
 	return (
 		<Canvas
 			dpr={1}
@@ -286,19 +289,15 @@ export function World({ quality, veil, events }: WorldProps) {
 			gl={{ alpha: false, antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
 			resize={{ scroll: false }}
 		>
-			<Director view={view} veil={veil} loaded={loaded} pixels={options.pixels} pixelRatio={options.pixelRatio} events={events} />
-			<Stage name="valley" loaded={loaded}>
-				<Valley settings={options} />
-			</Stage>
-			<Stage name="sea" loaded={loaded}>
-				<Sea settings={options} />
-			</Stage>
-			<Stage name="forest" loaded={loaded}>
-				<ForestPhoto progress={() => view.along} />
-			</Stage>
-			<Stage name="ridge" loaded={loaded}>
-				<Ridge settings={options} />
-			</Stage>
+			<Director course={course} view={view} veil={veil} loaded={loaded} pixels={options.pixels} pixelRatio={options.pixelRatio} events={events} />
+			{course.stages.map((name) => (
+				<Stage key={name} name={name} loaded={loaded}>
+					{name === 'valley' && <Valley settings={options} />}
+					{name === 'sea' && <Sea settings={options} />}
+					{name === 'forest' && <ForestPhoto progress={() => view.along} />}
+					{name === 'ridge' && <Ridge settings={options} />}
+				</Stage>
+			))}
 		</Canvas>
 	);
 }

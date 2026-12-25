@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { pickQuality, readDevice } from '../lib/quality';
+import type { RouteName } from './shots';
 import { World } from './World';
 
 export interface WorldEvents {
@@ -10,7 +11,7 @@ export interface WorldEvents {
 }
 
 /** Starts the 3D world. Returns a function that removes it again. */
-export function mountWorld(container: HTMLElement, veil: HTMLElement, events: WorldEvents): () => void {
+export function mountWorld(container: HTMLElement, route: RouteName, veil: HTMLElement, events: WorldEvents): () => void {
 	const root = createRoot(container, {
 		onUncaughtError: (error) => {
 			console.error(error);
@@ -18,6 +19,6 @@ export function mountWorld(container: HTMLElement, veil: HTMLElement, events: Wo
 			setTimeout(events.onFail);
 		},
 	});
-	root.render(<World quality={pickQuality(readDevice())} veil={veil} events={events} />);
+	root.render(<World route={route} quality={pickQuality(readDevice())} veil={veil} events={events} />);
 	return () => root.unmount();
 }

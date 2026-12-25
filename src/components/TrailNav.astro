@@ -7,7 +7,7 @@ const { stops } = Astro.props;
 ---
 
 <nav class="trail" aria-label="Sections">
-	<ol>
+	<ol data-trail>
 		{
 			stops.map(({ id, label }) => (
 				<li>

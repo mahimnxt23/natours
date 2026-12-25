@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { journeyPosition } from '../lib/journey';
 import { motionWanted, saveMotion } from '../lib/motion';
+import type { RouteName } from '../world/shots';
 import { input } from '../world/state';
 import { cancelLoading, finishLoading, showProgress, startLoading } from './preloader';
 
@@ -14,7 +15,7 @@ const container = document.querySelector<HTMLElement>('[data-world]')!;
 const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
 const stops = [...document.querySelectorAll<HTMLAnchorElement>('[data-stop]')];
 const stills = [...document.querySelectorAll<HTMLElement>('[data-still]')];
-const trail = stops[0].closest('ol')!;
+const trails = [...document.querySelectorAll<HTMLElement>('[data-trail]')];
 const motionSwitch = document.querySelector<HTMLButtonElement>('[data-motion-switch]')!;
 
 const footer = document.querySelector<HTMLElement>('footer')!;
@@ -34,10 +35,13 @@ function measure() {
 function follow() {
 	input.ending = Math.min(1, Math.max(0, (scrollY + innerHeight - footerTop) / innerHeight));
 	input.journey = journeyPosition(scrollY + innerHeight / 2, centres);
-	trail.style.setProperty('--walked', (input.journey / (scenes.length - 1)).toFixed(3));
+	for (const trail of trails) {
+		trail.style.setProperty('--journey', input.journey.toFixed(3));
+		trail.style.setProperty('--walked', (input.journey / (scenes.length - 1)).toFixed(3));
+	}
 	const current = Math.round(input.journey);
 	stills.forEach((still, i) => still.classList.toggle('current', i === current));
-	stops.forEach((stop, i) => (i === current ? stop.setAttribute('aria-current', 'true') : stop.removeAttribute('aria-current')));
+	stops.forEach((stop) => (stop.dataset.stop === scenes[current].id ? stop.setAttribute('aria-current', 'true') : stop.removeAttribute('aria-current')));
 }
 
 function hasWebGL(): boolean {
@@ -55,9 +59,9 @@ function hasWebGL(): boolean {
  * Otherwise the browser prepares those effects during the first scroll, which shows as a jerk.
  */
 function rehearse(): () => void {
-	const copy = document.querySelector<HTMLElement>('#about')!.cloneNode(true) as HTMLElement;
+	const copy = document.querySelector<HTMLElement>('[data-rehearse]')!.cloneNode(true) as HTMLElement;
 	for (const part of [copy, ...copy.querySelectorAll('*')]) {
-		for (const name of ['id', 'data-scene', 'data-photos', 'data-depth']) part.removeAttribute(name);
+		for (const name of ['id', 'data-scene', 'data-rehearse', 'data-stop', 'data-photos', 'data-depth']) part.removeAttribute(name);
 	}
 	copy.inert = true;
 	copy.setAttribute('aria-hidden', 'true');
@@ -120,7 +124,7 @@ function startMotion(): () => void {
 		endRehearsal = rehearse();
 		const { mountWorld } = await import('../world/mount');
 		if (stopped) return;
-		unmount = mountWorld(container, veil, {
+		unmount = mountWorld(container, container.dataset.world as RouteName, veil, {
 			onProgress: showProgress,
 			onReady: () => {
 				root.dataset.worldState = 'on';
