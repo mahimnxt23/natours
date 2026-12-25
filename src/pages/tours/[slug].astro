@@ -116,8 +116,18 @@ const facts = [
 		min-height: 100svh;
 		box-sizing: border-box;
 		padding: 13svh var(--gutter) clamp(2rem, 6svh, 4rem);
+
 		// The sky is pale around the sun, so the name gets a little dusk behind it.
-		background: linear-gradient(color-mix(in srgb, var(--shade) 62%, transparent), transparent 46% 58%, var(--shade));
+		// The dusk at the foot thins out below the first view instead of ending in a line.
+		&::before {
+			--thin: 35svh;
+			--view: calc(100% - var(--thin));
+			content: '';
+			position: absolute;
+			z-index: -1;
+			inset: 0 0 calc(var(--thin) * -1);
+			background: linear-gradient(color-mix(in srgb, var(--shade) 62%, transparent), transparent calc(var(--view) * 0.46) calc(var(--view) * 0.58), var(--shade) var(--view), transparent);
+		}
 
 		dl {
 			display: flex;
@@ -161,17 +171,6 @@ const facts = [
 	.days {
 		display: flow-root;
 		position: relative;
-	}
-
-	// The dusk at the foot of the first view thins out instead of ending in a line.
-	.days::before {
-		content: '';
-		position: absolute;
-		inset: 0 0 auto;
-		z-index: 3;
-		height: 35svh;
-		background: linear-gradient(var(--shade), transparent);
-		pointer-events: none;
 	}
 
 	// The chart stays in the corner while the days pass by.
@@ -260,8 +259,8 @@ const facts = [
 			line-height: 0.98;
 		}
 
-		.hero {
-			background: linear-gradient(color-mix(in srgb, var(--shade) 62%, transparent), transparent 34% 40%, var(--shade) 78%);
+		.hero::before {
+			background: linear-gradient(color-mix(in srgb, var(--shade) 62%, transparent), transparent calc(var(--view) * 0.34) calc(var(--view) * 0.4), var(--shade) calc(var(--view) * 0.78) var(--view), transparent);
 		}
 
 		// The ship stays visible between the days.

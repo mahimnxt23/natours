@@ -19,7 +19,10 @@ const { back, dusk = '16 34 58', haze = 0 } = Astro.props;
 	<div class="farewell"><slot /></div>
 	<div class="closing">
 		<div class="maker">
-			<p>Natours is a fictional company, built as a portfolio project by <span class="name">Mahi-Bi Alam</span>.</p>
+			<p>
+				Natours is a fictional company from the course Advanced CSS and Sass by <a href="https://natours.netlify.app">Jonas Schmedtmann</a>.
+				This 3D version is a redesign by <span class="name">Mahi-Bi Alam</span>.
+			</p>
 			<a class="button" href="https://github.com/mahimnxt23/natours">See the code on GitHub</a>
 		</div>
 		<nav aria-label="Tours">
@@ -39,7 +42,8 @@ const { back, dusk = '16 34 58', haze = 0 } = Astro.props;
 	// The last view: open sky for the words, and dusk settling on the snow for the small print.
 	footer {
 		position: relative;
-		z-index: 3;
+		// Below the last section, whose text its haze reaches.
+		z-index: 2;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -47,7 +51,17 @@ const { back, dusk = '16 34 58', haze = 0 } = Astro.props;
 		min-height: 100svh;
 		box-sizing: border-box;
 		padding: 13svh var(--gutter) clamp(2rem, 6svh, 4rem);
-		background: linear-gradient(rgb(var(--dusk) / var(--haze)), transparent 45% 52%, rgb(var(--dusk) / 0.7) 78%, rgb(var(--dusk) / 0.94));
+
+		&::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			// Starts above the footer, so the haze has no upper edge.
+			--rise: 45svh;
+			--view: calc(100% - var(--rise));
+			inset: calc(var(--rise) * -1) 0 0;
+			background: linear-gradient(transparent, rgb(var(--dusk) / var(--haze)) var(--rise), transparent calc(var(--rise) + var(--view) * 0.45) calc(var(--rise) + var(--view) * 0.52), rgb(var(--dusk) / 0.7) calc(var(--rise) + var(--view) * 0.78), rgb(var(--dusk) / 0.94));
+		}
 	}
 
 	.farewell {
@@ -107,7 +121,10 @@ const { back, dusk = '16 34 58', haze = 0 } = Astro.props;
 	@media (width < 60rem) {
 		footer {
 			gap: 22svh;
-			background: linear-gradient(rgb(var(--dusk) / var(--haze)), transparent 22%, rgb(var(--dusk) / 0.8) 46%, rgb(var(--dusk) / 0.95));
+
+			&::before {
+				background: linear-gradient(transparent, rgb(var(--dusk) / var(--haze)) var(--rise), transparent calc(var(--rise) + var(--view) * 0.22), rgb(var(--dusk) / 0.8) calc(var(--rise) + var(--view) * 0.46), rgb(var(--dusk) / 0.95));
+			}
 		}
 
 		.farewell {
