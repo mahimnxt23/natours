@@ -14,9 +14,21 @@ export interface Heights {
 
 const cache = new Map<string, Promise<unknown>>();
 
+const failed = new Set<string>();
+
 function once<T>(key: string, load: () => Promise<T>): Promise<T> {
-	if (!cache.has(key)) cache.set(key, load());
+	if (!cache.has(key)) {
+		const file = load();
+		file.catch(() => failed.add(key));
+		cache.set(key, file);
+	}
 	return cache.get(key) as Promise<T>;
+}
+
+/** Files that failed are asked for again. Only between two worlds: a running one would try without end. */
+export function forgetFailures(): void {
+	failed.forEach((key) => cache.delete(key));
+	failed.clear();
 }
 
 const path = (file: string) => `/worlds/${file}`;
