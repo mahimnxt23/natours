@@ -14,6 +14,16 @@ test.each(['home', 'sea-explorer', 'forest-hiker', 'snow-adventurer'] as const)(
 	});
 });
 
+test.each(['home', 'sea-explorer', 'forest-hiker', 'snow-adventurer'] as const)('never dips below the shots on either side of %s, so it stays out of the water', (name) => {
+	const course = createCourse(name);
+	const view = createView();
+	for (let from = 0; from < course.shots.length - 1; from++) {
+		if (course.paths[from] !== course.paths[from + 1]) continue;
+		const lowest = Math.min(course.shots[from].at[1], course.shots[from + 1].at[1]);
+		for (let t = 0; t < 1; t += 0.02) expect(viewAt(course, from + t, view).position.y).toBeGreaterThanOrEqual(lowest - 0.001);
+	}
+});
+
 test('changes stage only while the mist hides it', () => {
 	const view = createView();
 	let before = viewAt(home, 0, view).stage;
