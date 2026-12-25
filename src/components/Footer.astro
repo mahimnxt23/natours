@@ -42,7 +42,8 @@ const { back, dusk = '16 34 58', haze = 0 } = Astro.props;
 	// The last view: open sky for the words, and dusk settling on the snow for the small print.
 	footer {
 		position: relative;
-		z-index: 3;
+		// Below the last section, whose text its haze reaches.
+		z-index: 2;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;

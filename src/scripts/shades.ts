@@ -21,7 +21,8 @@ export function measureShades(): void {
 	for (const section of sections) {
 		const style = getComputedStyle(section, '::before');
 		if (style.content === 'none') continue;
-		const height = parseFloat(style.height);
+		// A little longer than measured, so rounding leaves no bright line at the foot of the page.
+		const height = Math.ceil(parseFloat(style.height)) + 2;
 		const look = `height: ${height}px; background: ${style.backgroundColor} ${style.backgroundImage}; mask-image: ${style.maskImage}`;
 		const top = section.getBoundingClientRect().top + scrollY + parseFloat(style.top);
 		if (!groups.has(look)) groups.set(look, { look, members: [] });
@@ -55,6 +56,6 @@ export function moveShades(): void {
 	}
 	nearest.forEach(({ top, height }, layer) => {
 		const y = Math.min(innerHeight, Math.max(-height, top - scrollY));
-		layer.style.transform = `translateY(${y.toFixed(1)}px)`;
+		layer.style.transform = `translateY(${Math.round(y)}px)`;
 	});
 }
