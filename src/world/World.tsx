@@ -111,6 +111,23 @@ function Director({ course, view, veil, loaded, pixels, pixelRatio, events }: Di
 	};
 	useEffect(fit, [size.width, size.height]);
 
+	// Drivers restart and phones take memory back. If the picture does not return soon, the stills take over.
+	useEffect(() => {
+		let timer = 0;
+		const lost = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(events.onFail, 2000);
+		};
+		const restored = () => clearTimeout(timer);
+		gl.domElement.addEventListener('webglcontextlost', lost);
+		gl.domElement.addEventListener('webglcontextrestored', restored);
+		return () => {
+			clearTimeout(timer);
+			gl.domElement.removeEventListener('webglcontextlost', lost);
+			gl.domElement.removeEventListener('webglcontextrestored', restored);
+		};
+	}, [gl, events]);
+
 	const show = (stage: StageName) => {
 		memory.stage = stage;
 		memory.pace.enter(stage);
@@ -206,7 +223,7 @@ function Director({ course, view, veil, loaded, pixels, pixelRatio, events }: Di
 					} else {
 						names.forEach((name) => name !== m.stage && m.pace.guess(name, m.stage));
 						m.journey = input.journey;
-						if (view.stage !== m.stage) show(view.stage);
+						if (view.stage !== m.stage && loaded.has(view.stage)) show(view.stage);
 						m.position.copy(view.position);
 						m.target.copy(view.target);
 						m.phase = 'open';
@@ -233,7 +250,7 @@ function Director({ course, view, veil, loaded, pixels, pixelRatio, events }: Di
 		m.veil += MathUtils.clamp(wanted - m.veil, -delta * 1.7, delta * 3.2);
 		veil.style.opacity = m.veil.toFixed(3);
 		if (view.stage !== m.stage) {
-			if (m.veil > 0.98) {
+			if (m.veil > 0.98 && loaded.has(view.stage)) {
 				show(view.stage);
 				m.position.copy(view.position);
 				m.target.copy(view.target);
