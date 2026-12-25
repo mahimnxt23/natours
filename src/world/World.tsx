@@ -24,6 +24,8 @@ type Loaded = Map<StageName, Group>;
 const WARM_FRAMES = 4;
 /** After this many milliseconds the journey starts without the stages that are still loading. */
 const PATIENCE = 20000;
+/** Some busy graphics cards never report that the programs are ready. After this many milliseconds the page stops asking. */
+const TRANSLATION_LIMIT = 6000;
 const MEASURED_FRAMES = 24;
 const FEWEST_PIXELS = 420_000;
 /** Seconds per frame that no setting can turn into motion. Such a device gets the pictures instead. */
@@ -164,8 +166,9 @@ function Director({ course, view, veil, loaded, pixels, pixelRatio, events }: Di
 				// The stage the visitor sees first comes last, because it stays.
 				m.queue = names.filter((name) => loaded.has(name) && name !== start).concat(start);
 				m.phase = 'translate';
-				// If this fails, the programs are made one by one while warming up.
-				translate(gl, camera, loaded, m.skies).catch(() => {}).finally(() => (m.phase = 'warm'));
+				// If this fails or takes too long, the programs are made one by one while warming up.
+				const limit = new Promise((done) => setTimeout(done, TRANSLATION_LIMIT));
+				Promise.race([translate(gl, camera, loaded, m.skies), limit]).catch(() => {}).finally(() => (m.phase = 'warm'));
 			}
 			if (m.phase === 'translate') return;
 			if (m.phase === 'warm') {
