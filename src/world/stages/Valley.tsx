@@ -9,7 +9,7 @@ import { Sky } from '../parts/Sky';
 import { Terrain } from '../parts/Terrain';
 import { Water } from '../parts/Water';
 import type { Settings } from '../settings';
-import { placesIn } from '../shots';
+import type { Point } from '../shots';
 
 /** One unit is ten metres. The lake fills the valley up to 1235 m. */
 const LAKE = 1235;
@@ -24,11 +24,10 @@ export const valleyAir: Air = {
 	sun: new Vector3(Math.sin(SUN), 0.577, -Math.cos(SUN)).normalize(),
 	density: 0.00075,
 };
-const seenFrom = placesIn('valley');
 const water = new Color('#123a38');
 const sunlight = new Color('#4a4a40');
 
-export function Valley({ settings }: { settings: Settings }) {
+export function Valley({ settings, seenFrom }: { settings: Settings; seenFrom: Point[] }) {
 	const heights = use(loadHeights('valley'));
 	const colour = use(loadPicture(settings.sharp ? 'valley-colour.webp' : 'valley-colour-small.webp'));
 	const rock = use(loadRelief('rock-detail.webp'));

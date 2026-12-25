@@ -7,7 +7,7 @@ import { loadPicture } from './assets';
 import type { WorldEvents } from './mount';
 import { preloadWorld } from './preload';
 import { settings } from './settings';
-import { createCourse, createView, lookUp, viewAt, type Course, type RouteName, type StageName, type View } from './shots';
+import { createCourse, createView, lookUp, placesIn, viewAt, type Course, type RouteName, type StageName, type View } from './shots';
 import { ForestPhoto } from './stages/ForestPhoto';
 import { Ridge } from './stages/Ridge';
 import { Sea } from './stages/Sea';
@@ -279,6 +279,7 @@ export interface WorldProps {
 export function World({ route, quality, veil, events }: WorldProps) {
 	const options = settings[quality];
 	const course = useMemo(() => createCourse(route), [route]);
+	const places = useMemo(() => ({ valley: placesIn(course, 'valley'), ridge: placesIn(course, 'ridge') }), [course]);
 	const view = useMemo(createView, []);
 	const [loaded] = useState<Loaded>(() => new Map());
 	useState(() => preloadWorld(options, course.stages, (part) => events.onProgress(part * 0.85)));
@@ -292,10 +293,10 @@ export function World({ route, quality, veil, events }: WorldProps) {
 			<Director course={course} view={view} veil={veil} loaded={loaded} pixels={options.pixels} pixelRatio={options.pixelRatio} events={events} />
 			{course.stages.map((name) => (
 				<Stage key={name} name={name} loaded={loaded}>
-					{name === 'valley' && <Valley settings={options} />}
+					{name === 'valley' && <Valley settings={options} seenFrom={places.valley} />}
 					{name === 'sea' && <Sea settings={options} />}
 					{name === 'forest' && <ForestPhoto progress={() => view.along} />}
-					{name === 'ridge' && <Ridge settings={options} />}
+					{name === 'ridge' && <Ridge settings={options} seenFrom={places.ridge} />}
 				</Stage>
 			))}
 		</Canvas>

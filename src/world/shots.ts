@@ -1,8 +1,8 @@
 import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
 
 export type StageName = 'valley' | 'sea' | 'forest' | 'ridge';
-export type RouteName = 'home' | 'sea-explorer';
-type Point = [number, number, number];
+export type RouteName = 'home' | 'sea-explorer' | 'forest-hiker';
+export type Point = [number, number, number];
 
 interface Shot {
 	stage: StageName;
@@ -41,10 +41,20 @@ const routes: Record<RouteName, Route> = {
 		],
 		ending: { rise: 14, look: 24 },
 	},
+	// It opens on the lookout, then walks the lake in the valley from its near end to its far one.
+	'forest-hiker': {
+		shots: [
+			{ stage: 'forest', at: [0, 0, 0], look: [0, 0, -1] },
+			{ stage: 'valley', at: [112, 5, -170], look: [140, 14, -330] },
+			{ stage: 'valley', at: [78, 4, -375], look: [-40, 30, -560] },
+			{ stage: 'valley', at: [40, 1.8, -600], look: [70, 14, -780] },
+			{ stage: 'valley', at: [-70, 5, -770], look: [-50, 24, -920] },
+			{ stage: 'valley', at: [-120, 72, -850], look: [-200, 34, -1100] },
+			{ stage: 'valley', at: [-160, 44, -940], look: [-250, 50, -1250] },
+		],
+		ending: { rise: 10, look: 40 },
+	},
 };
-
-/** Camera positions within one stage of the start page. */
-export const placesIn = (stage: StageName): Point[] => routes.home.shots.filter((shot) => shot.stage === stage).map((shot) => shot.at);
 
 /** How far the camera travels into a stage while the page scrolls towards it. */
 const approach: Record<StageName, number> = { valley: 60, sea: 34, forest: 0.6, ridge: 46 };
@@ -86,6 +96,9 @@ export function createCourse(name: RouteName): Course {
 	}
 	return { shots, ending, paths, stages: [...new Set(shots.map((shot) => shot.stage))] };
 }
+
+/** Camera positions of a page within one stage. */
+export const placesIn = ({ shots }: Course, stage: StageName): Point[] => shots.filter((shot) => shot.stage === stage).map((shot) => shot.at);
 
 export interface View {
 	stage: StageName;

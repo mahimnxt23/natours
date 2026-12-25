@@ -7,13 +7,12 @@ import { addRelief } from '../parts/rock';
 import { Sky } from '../parts/Sky';
 import { Terrain } from '../parts/Terrain';
 import type { Settings } from '../settings';
-import { placesIn } from '../shots';
+import type { Point } from '../shots';
 
 /** One unit is ten metres. */
 const place = (u: number, v: number, metres: number, out: Vector3) =>
 	out.set((u - 0.5) * 804, (metres - 2600) / 10, (v - 0.5) * 890);
 
-const seenFrom = placesIn('ridge');
 const SUN = 0.35;
 const air: Air = {
 	colour: new Color('#b4cbe2'),
@@ -64,7 +63,7 @@ function Snowfall({ count }: { count: number }) {
 	return <points geometry={geometry} material={material} frustumCulled={false} />;
 }
 
-export function Ridge({ settings }: { settings: Settings }) {
+export function Ridge({ settings, seenFrom }: { settings: Settings; seenFrom: Point[] }) {
 	const heights = use(loadHeights('ridge'));
 	const rock = use(loadRelief('rock-detail.webp'));
 	const light = use(loadData('ridge-light.webp'));
