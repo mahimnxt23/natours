@@ -28,9 +28,10 @@ def read_height(name):
 def save_height(name, metres, info, size):
     small = np.asarray(Image.fromarray(metres.astype(np.float32)).resize(size, Image.BICUBIC))
     low, high = float(small.min()), float(small.max())
-    scaled = np.round((small - low) / (high - low) * 65535).astype(np.uint16)
+    # 14 bits are finer than the measurements, and pack much smaller than 16.
+    scaled = np.round((small - low) / (high - low) * 16383).astype(np.uint16)
     packed = np.stack([scaled >> 8, scaled & 255, np.zeros_like(scaled)], -1).astype(np.uint8)
-    Image.fromarray(packed).save(out / f"{name}-height.png", optimize=True)
+    Image.fromarray(packed).save(out / f"{name}-height.webp", lossless=True, quality=100, method=6)
     return {"low": low, "high": high, "width": info["width"], "depth": info["depth"]}
 
 
@@ -91,7 +92,7 @@ picture = Image.open(raw / "valley-colour.png")
 info["valley"] = save_height("valley", metres, source, (1020, 552))
 plant_trees(metres, picture, source, 15000)
 graded = lift(picture, 0.42, 0.03)
-graded.resize((4096, 2220), Image.LANCZOS).save(out / "valley-colour.webp", quality=74, method=6)
+graded.resize((3072, 1665), Image.LANCZOS).save(out / "valley-colour.webp", quality=64, method=6)
 graded.resize((2048, 1110), Image.LANCZOS).save(out / "valley-colour-small.webp", quality=74, method=6)
 
 metres, source = read_height("ridge")

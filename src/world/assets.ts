@@ -81,7 +81,7 @@ export const loadHeights = (name: keyof typeof info): Promise<Heights> =>
 	once(`${name}-height`, async () => {
 		const image = await new ImageBitmapLoader()
 			.setOptions({ colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
-			.loadAsync(path(`${name}-height.png`));
+			.loadAsync(path(`${name}-height.webp`));
 		const canvas = document.createElement('canvas');
 		canvas.width = image.width;
 		canvas.height = image.height;
@@ -91,7 +91,7 @@ export const loadHeights = (name: keyof typeof info): Promise<Heights> =>
 		const { low, high, width, depth } = info[name];
 		const metres = new Float32Array(image.width * image.height);
 		for (let i = 0; i < metres.length; i++) {
-			metres[i] = low + ((data[i * 4] * 256 + data[i * 4 + 1]) / 65535) * (high - low);
+			metres[i] = low + ((data[i * 4] * 256 + data[i * 4 + 1]) / 16383) * (high - low);
 		}
 		return { columns: image.width, rows: image.height, metres, width, depth };
 	});

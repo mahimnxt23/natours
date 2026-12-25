@@ -33,9 +33,9 @@ def main():
     folder = Path(sys.argv[1])
     info = json.loads((folder / "terrain.json").read_text())
     for name, (sun, elevation) in SUNS.items():
-        px = np.asarray(Image.open(folder / f"{name}-height.png").convert("RGB")).astype(np.float32)
+        px = np.asarray(Image.open(folder / f"{name}-height.webp").convert("RGB")).astype(np.float32)
         t = info[name]
-        height = t["low"] + (px[..., 0] * 256 + px[..., 1]) / 65535 * (t["high"] - t["low"])
+        height = t["low"] + (px[..., 0] * 256 + px[..., 1]) / 16383 * (t["high"] - t["low"])
         rows, columns = height.shape
         sx, sy = t["width"] / columns, t["depth"] / rows
         sun = np.array(sun) / np.hypot(*sun)
