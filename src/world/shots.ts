@@ -13,7 +13,7 @@ interface Shot {
 
 /** One camera position per page section, in page order. */
 export const shots: Shot[] = [
-	{ stage: 'valley', at: [118, 9, -262], look: [40, 34, -620] },
+	{ stage: 'valley', at: [118, 9, -262], look: [40, 58, -620], lookTall: [40, 34, -620] },
 	{ stage: 'valley', at: [72, 7, -430], look: [10, 34, -760] },
 	{ stage: 'valley', at: [14, 14, -640], look: [-150, 36, -1200] },
 	{ stage: 'sea', at: [0, 5, 62], look: [-16, 11, -60], lookTall: [14, 3, -60] },
@@ -28,6 +28,7 @@ const valley = shots.filter((shot) => shot.stage === 'valley');
 const curve = (points: Point[]) => new CatmullRomCurve3(points.map((p) => new Vector3(...p)), false, 'centripetal');
 const valleyPath = curve(valley.map((shot) => shot.at));
 const valleyLook = curve(valley.map((shot) => shot.look));
+const valleyLookTall = curve(valley.map((shot) => shot.lookTall ?? shot.look));
 
 export interface View {
 	stage: StageName;
@@ -52,7 +53,7 @@ export function viewAt(journey: number, view: View, tall = false): View {
 
 	if (!crossing) {
 		valleyPath.getPoint(j / (valley.length - 1), view.position);
-		valleyLook.getPoint(j / (valley.length - 1), view.target);
+		(tall ? valleyLookTall : valleyLook).getPoint(j / (valley.length - 1), view.target);
 		view.stage = shots[from].stage;
 		view.veil = 0;
 		view.along = t;
@@ -62,7 +63,7 @@ export function viewAt(journey: number, view: View, tall = false): View {
 	const shot = shots[t < 0.5 ? from : from + 1];
 	view.stage = shot.stage;
 	view.along = t < 0.5 ? t * 2 : t * 2 - 2;
-	view.veil = MathUtils.smoothstep(0.24 - Math.abs(t - 0.5), 0, 0.17);
+	view.veil = MathUtils.smoothstep(0.33 - Math.abs(t - 0.5), 0, 0.27);
 	view.position.set(...shot.at);
 	view.target.set(...((tall && shot.lookTall) || shot.look));
 	forward.copy(view.target).sub(view.position).setY(0).normalize();

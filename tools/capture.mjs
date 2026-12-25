@@ -23,10 +23,7 @@ await page.waitForSelector('[data-world-state=on]', { timeout: 30000 });
 await page.waitForTimeout(4000);
 
 const stills = Boolean(process.env.STILLS);
-if (stills) {
-	await page.evaluate(() => (document.documentElement.dataset.stills = ''));
-	await page.addStyleTag({ content: 'body > :not([data-world]) { visibility: hidden !important }' });
-}
+if (stills) await page.addStyleTag({ content: 'body > :not([data-world]) { visibility: hidden !important }' });
 
 const count = await page.locator('[data-scene]').count();
 for (let i = 0; i < count; i++) {

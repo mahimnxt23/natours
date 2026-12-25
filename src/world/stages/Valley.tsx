@@ -8,7 +8,6 @@ import { Gulls } from '../parts/Gulls';
 import { Sky } from '../parts/Sky';
 import { Terrain } from '../parts/Terrain';
 import { Water } from '../parts/Water';
-import { Word } from '../parts/Word';
 import type { Settings } from '../settings';
 
 /** One unit is ten metres. The lake fills the valley up to 1235 m. */
@@ -62,7 +61,6 @@ export function Valley({ settings }: { settings: Settings }) {
 			<Terrain heights={heights} step={settings.valleyStep} place={placeInValley} material={material} scratch={scratch} />
 			<Forest heights={heights} count={settings.trees} copies={settings.treeCopies} sharp={settings.sharp} />
 			<Water size={3400} centre={[0, 0, -900]} colour={water} sunColour={sunlight} air={valleyAir} detail={4} roughness={0.3} speed={0.25} mirror={settings.mirror} />
-			<Word />
 			<Gulls count={5} centre={[62, 17, -345]} radius={16} size={1.1} air={valleyAir} />
 		</>
 	);

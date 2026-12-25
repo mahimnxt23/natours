@@ -142,7 +142,7 @@ const factsOf = (tour: Tour) => [
 </script>
 
 <style lang="scss">
-	// Layers, back to front: sky, the word "Outdoors", the 3D world with its mist, everything else.
+	// Layers, back to front: sky, the 3D world with its mist, everything else.
 	.sky,
 	.world {
 		position: fixed;
@@ -167,11 +167,7 @@ const factsOf = (tour: Tour) => [
 		inset: 0;
 		opacity: 0;
 		pointer-events: none;
-	}
-
-	// In the 3D world the word stands behind the mountains, so the page copy only holds its place.
-	:global([data-world-state='on']) .word {
-		opacity: 0;
+		transition: background-color 0.5s;
 	}
 
 	:global([data-motion='on'] .stills) {
@@ -207,14 +203,15 @@ const factsOf = (tour: Tour) => [
 
 	.word {
 		position: relative;
-		z-index: 1;
+		z-index: 3;
 		align-self: center;
-		margin-top: clamp(5rem, 11vh, 8rem);
-		font-size: min(17.5vw, 42vh);
+		// Sized and placed by screen height, like the gap between the peaks behind it.
+		margin-top: 11vh;
+		font-size: min(17.5vw, 22vh);
+		translate: 6vh;
 		font-weight: 800;
 		line-height: 0.9;
 		letter-spacing: -0.045em;
-		margin-inline-end: 5vw;
 	}
 
 	.line {
@@ -393,7 +390,8 @@ const factsOf = (tour: Tour) => [
 
 	@media (width < 60rem) {
 		.word {
-			margin-inline-end: 0;
+			margin-top: 17vh;
+			translate: none;
 		}
 
 		// The scene stays visible above the text.
