@@ -1,7 +1,7 @@
 import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
 
 export type StageName = 'valley' | 'sea' | 'forest' | 'ridge';
-export type RouteName = 'home' | 'sea-explorer' | 'forest-hiker';
+export type RouteName = 'home' | 'sea-explorer' | 'forest-hiker' | 'snow-adventurer';
 export type Point = [number, number, number];
 
 interface Shot {
@@ -53,6 +53,19 @@ const routes: Record<RouteName, Route> = {
 			{ stage: 'valley', at: [-160, 44, -940], look: [-250, 50, -1250] },
 		],
 		ending: { rise: 10, look: 40 },
+	},
+	// Up the east side of the mountain, over the summit on day four and down the south side.
+	'snow-adventurer': {
+		shots: [
+			{ stage: 'ridge', at: [170, 72, 150], look: [-60, 125, 0] },
+			{ stage: 'ridge', at: [250, 8, 70], look: [0, 70, 50] },
+			{ stage: 'ridge', at: [112, 80, -10], look: [-60, 105, 20] },
+			{ stage: 'ridge', at: [62, 58, 72], look: [-90, 115, 30] },
+			{ stage: 'ridge', at: [-28, 148, 34], look: [-112, 150, 16] },
+			{ stage: 'ridge', at: [90, 44, 200], look: [-40, 70, 60] },
+			{ stage: 'ridge', at: [180, 34, 230], look: [-60, 70, 20] },
+		],
+		ending: { rise: 10, look: 50 },
 	},
 };
 

@@ -5,7 +5,7 @@ import { createCourse, createView, lookUp, viewAt } from './shots';
 const home = createCourse('home');
 const { shots } = home;
 
-test.each(['home', 'sea-explorer', 'forest-hiker'] as const)('reaches the planned shot in the middle of every section of %s', (name) => {
+test.each(['home', 'sea-explorer', 'forest-hiker', 'snow-adventurer'] as const)('reaches the planned shot in the middle of every section of %s', (name) => {
 	const course = createCourse(name);
 	course.shots.forEach((shot, index) => {
 		const view = viewAt(course, index, createView());
@@ -47,4 +47,5 @@ test('knows which stages a page needs', () => {
 	expect(home.stages).toEqual(['valley', 'sea', 'forest', 'ridge']);
 	expect(createCourse('sea-explorer').stages).toEqual(['sea']);
 	expect(createCourse('forest-hiker').stages).toEqual(['forest', 'valley']);
+	expect(createCourse('snow-adventurer').stages).toEqual(['ridge']);
 });
