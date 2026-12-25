@@ -63,7 +63,7 @@ Page changes use a short transition. A designed 404 page is included.
   - Snow: 5 days, up to 15 people, 3 guides, provided tents, hard, $897.
 - All lorem ipsum is replaced with original English copy. Routes are fictional places, not real ones.
 - Testimonials keep the existing names, with short new text. The footer states that Natours is a fictional company built as a portfolio project, that tours and stories are invented, and credits the owner as today ("Built by Mahi-Bi Alam").
-- Footer links with no real destination are removed. The footer links to the GitHub repository.
+- The footer is the last view of the snow scene: the camera looks up, "See you out there" stands in the sky, and links to the tours, the GitHub repository and the sources sit on the darkening snow.
 - Photos: nat-5 (sea), nat-6 (forest), nat-7 (snow), nat-8 and nat-9 (stories), resized to modern formats. The background video is dropped.
 
 ## Look
@@ -82,12 +82,13 @@ Menu, buttons, links, dialog if one is used, scroll progress indicator, scrollba
 - The JavaScript limit below is firm. The menu and motion switch are semantic HTML with small scripts; React loads only with the 3D code. React Aria Components joins when booking brings complex form controls (our call).
 - Tour data lives in one typed source used by home and tour pages.
 - Units with clear edges: scroll progress (no 3D knowledge), camera path, one component per scene, quality settings, HTML sections.
-- All scenes load up front and only the current one is drawn. The picture size is capped and adjusted to the speed measured behind the preloader.
+- All scenes load up front (about 6 MB) and only the current one is drawn. Their programs are translated together in the background before the preloader opens.
+- Each stage has its own number of pixels. It goes down while frames are slow, comes back when they are smooth again, and stays put when fewer pixels do not help (`src/lib/pace.ts`). At the lowest number the forest gets thinner.
 - The old site's files are removed on this branch once replaced. Git history keeps them.
 
 ## Fallbacks and quality
-- **Quality levels:** high and low, chosen from device capability and lowered if frame rate stays poor. Low has fewer trees and particles, no post-processing, capped pixel ratio.
-- **Still version:** if WebGL is missing or fails, the context is lost, or reduced motion is requested, each section shows a pre-rendered still of its scene. The motion switch gives the same result and is remembered.
+- **Quality levels:** high and low, chosen from device capability and connection. Low has smaller files, fewer trees and particles, and a capped pixel ratio.
+- **Still version:** if WebGL is missing, fails or runs without a graphics card, the device stays below about 7 frames per second, the context is lost, or reduced motion is requested, each section shows a pre-rendered still of its scene. The motion switch gives the same result and is remembered.
 - **No JavaScript:** all text, images and links still work.
 
 ## Targets
