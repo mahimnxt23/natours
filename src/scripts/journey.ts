@@ -5,6 +5,7 @@ import { journeyPosition } from '../lib/journey';
 import { motionWanted, saveMotion } from '../lib/motion';
 import type { RouteName } from '../world/shots';
 import { input } from '../world/state';
+import { measureShades, moveShades } from './shades';
 import { cancelLoading, finishLoading, showProgress, startLoading } from './preloader';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -29,6 +30,7 @@ function measure() {
 		return box.top + scrollY + box.height / 2;
 	});
 	footerTop = footer.getBoundingClientRect().top + scrollY;
+	measureShades();
 	follow();
 }
 
@@ -39,6 +41,7 @@ function follow() {
 		trail.style.setProperty('--journey', input.journey.toFixed(3));
 		trail.style.setProperty('--walked', (input.journey / (scenes.length - 1)).toFixed(3));
 	}
+	moveShades();
 	const current = Math.round(input.journey);
 	stills.forEach((still, i) => still.classList.toggle('current', i === current));
 	stops.forEach((stop) => (stop.dataset.stop === scenes[current].id ? stop.setAttribute('aria-current', 'true') : stop.removeAttribute('aria-current')));

@@ -25,6 +25,7 @@ const { title, description, route, stills, home = false } = Astro.props;
 	<Stills stills={stills} />
 	<div class="world" data-world={route} aria-hidden="true"></div>
 	<div class="veil" data-veil aria-hidden="true"></div>
+	<div class="shades" data-shades aria-hidden="true"></div>
 
 	<header class="top">
 		<a href={home ? '#start' : '/'} class="logo"><img src={logo.src} width="97" height="50" alt={home ? 'Natours, back to start' : 'Natours, start page'} /></a>
@@ -65,6 +66,25 @@ const { title, description, route, stills, home = false } = Astro.props;
 		opacity: 0;
 		pointer-events: none;
 		transition: background-color 0.5s;
+	}
+
+	.shades {
+		position: fixed;
+		z-index: 3;
+		inset: 0;
+		display: none;
+		overflow: hidden;
+		pointer-events: none;
+
+		:global([data-motion='on']) & {
+			display: block;
+		}
+
+		> :global(div) {
+			position: absolute;
+			inset: 0 0 auto;
+			will-change: transform;
+		}
 	}
 
 	:global([data-motion='on'] .stills) {

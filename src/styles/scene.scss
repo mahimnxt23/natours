@@ -86,6 +86,11 @@
 	--shade: rgb(20 40 66 / 0.92);
 }
 
+// With motion the shades are drawn on layers of their own: see src/scripts/shades.ts.
+[data-motion='on'][data-shades] :is(.hero, .scene, footer)::before {
+	visibility: hidden;
+}
+
 @media (width < 60rem) {
 	.scene::before {
 		inset: -8% 0;
