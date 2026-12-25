@@ -17,7 +17,6 @@ const ridge = 'M0 150 90 96l46 26 88-88 62 66 40-30 78 74 60-42 56 34 70-62 90 7
 </div>
 
 <style lang="scss">
-	// Only transforms and opacity move here, so it stays smooth while the page is busy building the world.
 	.preloader {
 		--progress: 0;
 		position: fixed;
@@ -93,16 +92,10 @@ const ridge = 'M0 150 90 96l46 26 88-88 62 66 40-30 78 74 60-42 56 34 70-62 90 7
 		}
 	}
 
-	// The bright line is uncovered by moving its window right and the drawing inside it left.
+	// Uncovered in one movement: two that cancel each other out drift apart when the page is busy.
 	.walked {
-		overflow: hidden;
-		transform: translateX(calc((var(--progress) - 1) * 100%));
-		transition: transform 1.1s cubic-bezier(0.3, 0.6, 0.3, 1);
-
-		.line {
-			transform: translateX(calc((1 - var(--progress)) * 100%));
-			transition: inherit;
-		}
+		clip-path: inset(0 calc((1 - var(--progress)) * 100%) 0 0);
+		transition: clip-path 1.1s cubic-bezier(0.3, 0.6, 0.3, 1);
 	}
 
 	p {
